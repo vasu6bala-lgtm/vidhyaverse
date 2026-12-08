@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head><script>if(typeof window.IntersectionObserver!=='function'){window.IntersectionObserver=function(cb){this.cb=cb};IntersectionObserver.prototype.observe=function(el){var s=this;setTimeout(function(){s.cb([{target:el,isIntersecting:true,intersectionRatio:1,boundingClientRect:{},intersectionRect:{}}],s)},60)};IntersectionObserver.prototype.unobserve=function(){};IntersectionObserver.prototype.disconnect=function(){};}</script><style>@media (prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important}}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PHP செய்முறைகள் – 12ஆம் வகுப்பு கணினி பயன்பாடுகள்</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;800&family=Noto+Sans+Tamil:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f1f8ff;--card:#fff;--ink:#1c1917;--mute:#57534e;--code:#1e1b4b;--codeink:#e0e7ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Tamil','Latha',sans-serif;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#4c1d95;z-index:60}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(90deg,#4c1d95,#be185d,#c2410c,#4c1d95);background-size:300% 100%;animation:hue 12s linear infinite;color:#fff}
+@keyframes hue{to{background-position:300% 0}}
+header .t{display:none}
+.hb{border:0;cursor:pointer;font:700 15px 'Noto Sans Tamil',sans-serif;background:#fff;color:#4c1d95;border-radius:999px;padding:5px 14px;text-decoration:none;white-space:nowrap}
+.hb:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+footer{text-align:center;padding:0 14px 20px}
+.footer-name{display:inline-block;border:3px solid #15803d;border-radius:10px;padding:8px 22px;color:#15803d;background:#fff;font-size:17px;font-weight:800;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+.hero{background:linear-gradient(135deg,#1e1b4b,#4338ca 60%,#7c3aed);color:#fff;border-radius:26px;padding:26px 20px;position:relative;overflow:hidden;text-align:center;box-shadow:0 12px 30px #4338ca44}
+.hero h1{margin:0;font-family:'Baloo Thambi 2',sans-serif;font-size:clamp(24px,5vw,40px);line-height:1.2;color:#fde047}
+.hero p{display:inline-block;margin:10px 0 0;color:#e0e7ff;font-size:clamp(22px,4vw,30px);font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;transform-origin:center;animation:titlePulse 1.8s ease-in-out 2;animation-fill-mode:forwards}
+@keyframes titlePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+.fl{position:absolute;font:700 28px 'JetBrains Mono',monospace;opacity:.22;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
+.hero h1{background:linear-gradient(90deg,#fde047,#f9a8d4,#67e8f9,#86efac,#fde047);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 6s linear infinite}
+.ic{display:flex;gap:8px;font-size:30px;margin-bottom:4px}.ic.sm{font-size:22px}
+.ic i{font-style:normal;display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) scale(1.15) rotate(-6deg)}}
+section.aim{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 22%,var(--card)),color-mix(in srgb,#f59e0b 22%,var(--card)),color-mix(in srgb,#ec4899 22%,var(--card)),color-mix(in srgb,var(--c) 22%,var(--card)));background-size:300% 100%;animation:hue 8s linear infinite}
+
+.search{display:flex;margin:18px 0;background:var(--card);border:3px solid #7c3aed;border-radius:999px;padding:2px 14px;gap:8px;align-items:center;box-shadow:0 5px 0 #7c3aed}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:600 16px 'Noto Sans Tamil',sans-serif;padding:10px 0;outline-offset:6px;min-width:0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.lc{background:var(--card);border:3px solid var(--c);box-shadow:0 7px 0 var(--c);border-radius:22px;padding:14px;color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:transform .2s}
+.lc:hover{transform:translateY(-4px) rotate(-.6deg)}
+.lc b{align-self:flex-start;background:var(--c);color:#fff;border-radius:999px;padding:0 12px;font-size:14px}
+.lc h3{margin:0;font:800 19px/1.3 'Baloo Thambi 2',sans-serif;color:var(--c)}
+.lc code{font:600 13px 'JetBrains Mono',monospace;color:var(--mute)}
+.lc span{align-self:flex-end;background:var(--c);color:#fff;border-radius:12px;padding:3px 14px;font-weight:700;box-shadow:0 3px 0 #0003}
+.empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--mute)}
+.top{background:var(--card);border:3px solid var(--c);box-shadow:0 8px 0 var(--c);border-radius:24px;padding:16px 18px;margin-bottom:22px;animation:pop .5s ease}
+.top h2{margin:0;font:800 clamp(21px,4vw,30px)/1.3 'Baloo Thambi 2',sans-serif;color:var(--c)}
+.top code{color:var(--mute);font-family:'JetBrains Mono',monospace}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+section{background:var(--card);border-left:8px solid var(--c);border-radius:18px;padding:12px 18px 16px;margin:0 0 18px;box-shadow:0 4px 14px #0002}
+h3.s{margin:0 0 6px;font:800 21px 'Baloo Thambi 2',sans-serif;color:var(--c)}
+h3.s small{font:600 13px 'Noto Sans Tamil',sans-serif;color:var(--mute);margin-left:8px}
+ol{margin:0;padding-left:22px}li{margin:6px 0}
+li code,p code{font-family:'JetBrains Mono',monospace;background:color-mix(in srgb,var(--c) 15%,transparent);border-radius:6px;padding:0 6px;overflow-wrap:anywhere}
+.in{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.in label{display:flex;flex-direction:column;font-weight:700;font-size:14px;color:var(--mute);flex:1;min-width:130px}
+.in input{margin-top:3px;border:3px solid var(--c);border-radius:12px;padding:6px 10px;font:600 17px 'JetBrains Mono',monospace;background:var(--bg);color:var(--ink);min-width:0}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:14px;padding:14px;overflow-x:auto;font:400 14.5px/1.6 'JetBrains Mono',monospace;tab-size:2}
+.k{color:#f472b6}.v{color:#67e8f9}.s2{color:#fde68a}.n{color:#86efac}
+.run{margin-top:12px;border:0;cursor:pointer;font:800 20px 'Baloo Thambi 2',sans-serif;color:#fff;background:linear-gradient(90deg,var(--c),#f59e0b);border-radius:16px;padding:8px 30px;box-shadow:0 5px 0 #0004;transition:transform .1s;animation:pulse 2s infinite}
+.run:active{transform:translateY(4px);box-shadow:0 1px 0 #0004}
+@keyframes pulse{50%{box-shadow:0 5px 0 #0004,0 0 0 8px #f59e0b44}}
+.bw{border:3px solid #94a3b8;border-radius:14px;overflow:hidden;background:#fff;color:#000}
+.bar{background:#e2e8f0;color:#334155;font:600 13px 'JetBrains Mono',monospace;padding:6px 12px;overflow-wrap:anywhere}
+.bar i{font-style:normal;background:#fff;border-radius:999px;padding:1px 10px;display:inline-block}
+#out{padding:12px 16px;min-height:70px;font:500 17px/1.8 'Noto Sans Tamil',sans-serif}
+#out div{animation:in .4s ease both}
+@keyframes in{from{opacity:0;transform:translateX(-14px)}}
+#out .err{color:#000;font-weight:700}
+#out .ph{color:#64748b;font-style:italic}
+.box{display:inline-block;border:2px solid #111;padding:2px 26px}
+.res{position:relative;font-weight:600}
+.res .ok{display:inline-block;transform:scale(0);margin-right:6px;font-size:24px}
+.res.go .ok{animation:ok .6s cubic-bezier(.3,1.8,.5,1) forwards}
+@keyframes ok{to{transform:scale(1)}}
+.cf{position:fixed;top:40%;left:50%;width:10px;height:14px;border-radius:2px;pointer-events:none;z-index:99;animation:cf 1.2s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.nav a{background:var(--card);border:3px solid var(--c);color:var(--c);font-weight:800;border-radius:14px;padding:4px 16px;text-decoration:none}
+/* ===== Readability + colour upgrade ===== */
+body{font-size:19px;line-height:1.85}
+.hb{font-size:17px;padding:7px 18px}
+.footer-name{font-size:19px}
+.lc{padding:16px 18px}.lc b{font-size:16px;padding:2px 14px}.lc h3{font-size:21px}.lc code{font-size:15px}.lc span{font-size:17px;padding:5px 18px}
+.lc .tt{align-self:flex-start;background:#fef3c7;color:#92400e;border:2px solid #f59e0b;border-radius:999px;padding:0 12px;font-size:14px;font-weight:800;box-shadow:none}
+.top code{font-size:17px}
+section{padding:16px 20px 20px;background:color-mix(in srgb,var(--c) 5%,#fff)}
+h3.s{font-size:24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3.s small{font-size:15px}
+.aim p{font-size:20px;font-weight:600}
+ol.st{list-style:none;counter-reset:st;padding:0}
+ol.st li{counter-increment:st;position:relative;padding:8px 12px 8px 54px;margin:10px 0;border-radius:14px;background:#fff;border:2px solid color-mix(in srgb,var(--sc) 45%,#fff);font-size:19px}
+ol.st li::before{content:counter(st);position:absolute;left:10px;top:8px;width:34px;height:34px;border-radius:50%;background:var(--sc);color:#fff;font:800 18px/34px 'Baloo Thambi 2',sans-serif;text-align:center}
+li code,p code{font-size:.92em;color:#1e1b4b}
+.in label{font-size:17px;color:#334155}
+.in input{font-size:19px;padding:8px 12px}
+pre{font-size:17px;line-height:1.7}
+.run{font-size:22px}
+.bar{font-size:15px}
+#out{font-size:20px}
+#out,#out div{color:#000}
+.res p{font-size:20px}
+.nav a{font-size:19px;padding:6px 20px}
+pre,code,.ed textarea,.ed .gut,.in input{font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}
+/* Try it */
+.try{border:3px dashed var(--c);background:linear-gradient(135deg,#fffbeb,color-mix(in srgb,var(--c) 10%,#fff))}
+.try .lead{margin:0 0 10px;font-size:18px;color:#334155}
+.ed{display:flex;border-radius:14px;overflow:hidden;border:3px solid #1e1b4b;background:#1e1b4b}
+.ed .gut{flex:none;padding:12px 8px;text-align:right;color:#818cf8;background:#16133a;font:400 17px/1.7 'JetBrains Mono',monospace;user-select:none;white-space:pre;overflow:hidden}
+.ed textarea{flex:1;min-width:0;min-height:280px;border:0;resize:vertical;padding:12px;background:#1e1b4b;color:#f8fafc;caret-color:#fde047;font:400 17px/1.7 'JetBrains Mono',monospace;tab-size:4;white-space:pre;overflow:auto;outline:none}
+.ed textarea:focus{box-shadow:inset 0 0 0 3px #fde047}
+.tbtn{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.tbtn button{border:0;cursor:pointer;font:800 19px 'Baloo Thambi 2',sans-serif;border-radius:14px;padding:8px 20px;box-shadow:0 4px 0 #0004;color:#fff}
+.tbtn button:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+.tbtn .go{background:linear-gradient(90deg,#16a34a,#059669)}.tbtn .rs{background:#64748b}.tbtn .cy{background:#2563eb}
+.tbtn small{align-self:center;color:#475569;font-size:15px}
+#tout{padding:12px 16px;min-height:60px;font:500 20px/1.8 'Noto Sans Tamil',sans-serif;color:#000;overflow-wrap:anywhere}
+#tout .ph{color:#64748b;font-style:italic}
+.tip{margin-top:10px;padding:10px 14px;border-radius:12px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:17px;display:none}
+.tip.on{display:block}
+.chal{margin-top:16px}
+.chal h4{margin:0 0 8px;font:800 21px 'Baloo Thambi 2',sans-serif;color:#b45309}
+.ch{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;margin:8px 0;border-radius:14px;background:#fff;border:2px solid #fcd34d;font-size:18px;transition:background .3s}
+.ch .m{flex:none;font-size:24px;line-height:1.3}
+.ch.done{background:#dcfce7;border-color:#22c55e}
+.ch .h{display:block;font-size:15px;color:#64748b;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e1b4b;color:#fff;font-weight:800;font-size:18px;padding:10px 22px;border-radius:999px;z-index:120;box-shadow:0 8px 24px #0005;animation:pop .3s ease;max-width:90vw;text-align:center}
+@media (max-width:600px){body{font-size:18px}ol.st li{font-size:18px;padding-left:50px}.ed .gut,.ed textarea,pre{font-size:15.5px}.ed textarea{min-height:240px}h3.s{font-size:22px}}
+
+/* ===== CS-page style ===== */
+body{background:#e7e5e4}
+body::before{background:#1e1b4b}
+.tb{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:#1e1b4b;color:#fff;padding:8px 10px;box-shadow:0 3px 10px #0004}
+.tb b{display:block;text-align:center;font-size:17px;color:#fde047;line-height:1.4;margin-bottom:6px}
+.ls{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:900px;margin:0 auto}
+.ls::-webkit-scrollbar{display:none}
+.ls a{flex:none;min-width:38px;text-align:center;text-decoration:none;font-weight:800;font-size:15px;color:#1e1b4b;background:#fde047;border-radius:8px;padding:5px 9px;line-height:1.5}
+.ls a.on{background:#fff;color:#be185d;box-shadow:0 0 0 3px #f472b6}
+main.pg{max-width:900px;margin:12px auto;background:#fff;box-shadow:0 4px 16px #0003;padding:16px 14px 40px}
+.hero{background:linear-gradient(135deg,#1e1b4b,#4338ca 55%,#7c3aed 80%,#db2777)}
+.hero h1{font-size:clamp(22px,5.4vw,40px);line-height:1.3;animation:fade2 4s ease-in-out 1 both,hue 6s linear infinite}
+.hero p{animation:fade2 4s ease-in-out 1 both}
+@keyframes fade2{0%{opacity:0}20%{opacity:1}40%{opacity:0}60%{opacity:1}80%{opacity:0}100%{opacity:1}}
+footer{text-align:center;padding:4px 14px 26px}
+.footer-name{display:inline-flex;align-items:center;gap:12px;text-align:left}
+.fnt{display:flex;flex-direction:column}.fnt span{white-space:nowrap}
+.fph{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #15803d;flex:none}
+/* animation */
+.an{background:linear-gradient(135deg,#f0f9ff,color-mix(in srgb,var(--c) 9%,#fff))}
+.actl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.actl label{font:700 18px 'JetBrains Mono','Noto Sans Tamil',monospace;display:flex;align-items:center;gap:6px;color:#000}
+.actl input{font:600 18px 'JetBrains Mono',monospace;border:3px solid var(--c);border-radius:10px;padding:4px 10px;width:6em;min-width:0;color:#000;background:#fff}
+.ab{border:0;cursor:pointer;font:800 17px 'Baloo Thambi 2','Noto Sans Tamil',sans-serif;color:#fff;background:var(--bc,var(--c));border-radius:12px;padding:6px 16px;box-shadow:0 4px 0 #0004}
+.ab.gr{background:#64748b}
+.ab:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+.tw{overflow-x:auto;margin:6px 0}
+table.tr{border-collapse:collapse;background:#fff;color:#000;font:500 18px 'JetBrains Mono',monospace;min-width:60%}
+table.tr th{background:var(--c);color:#fff;padding:6px 14px;font-family:'Noto Sans Tamil','JetBrains Mono',sans-serif}
+table.tr td{border:1px solid #cbd5e1;padding:5px 14px;text-align:center;color:#000}
+tr.nw{animation:in .45s ease both;background:#fef9c3}
+.big{margin-top:12px;font:600 20px 'JetBrains Mono','Noto Sans Tamil',monospace;color:#000;min-height:1.6em;overflow-wrap:anywhere}
+.big.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.big b{color:#000;background:#fde68a;border-radius:6px;padding:0 6px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;align-items:center;margin:6px 0}
+.tl{display:inline-grid;place-items:center;min-width:44px;height:48px;padding:0 8px;border-radius:12px;background:var(--tc,#7c3aed);color:#fff;font:800 22px 'JetBrains Mono',monospace;box-shadow:0 4px 0 #0003;transition:all .35s}
+.tl.used{opacity:.3;transform:translateY(6px) scale(.9)}
+.tl.nw{animation:drop .5s cubic-bezier(.3,1.6,.5,1)}
+.tl.look{outline:4px solid #facc15;transform:scale(1.12);opacity:1}
+.tl.hit{background:#16a34a;outline:4px solid #86efac;transform:scale(1.15);opacity:1}
+.tl.cs{font-size:17px}
+.tl sub{font-size:11px;margin-left:1px;opacity:.85}
+.tiles.sm{min-height:40px}
+.tiles.sm .tl{min-width:30px;height:38px;font-size:18px;background:#e2e8f0;color:#000;box-shadow:none}
+.tiles.sm .tl.u{background:#7c3aed;color:#fff}
+@keyframes drop{from{transform:translateY(-40px) scale(.5);opacity:0}}
+.cnds{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.cnd{background:#fff;border:3px solid #cbd5e1;border-radius:12px;padding:6px 12px;font:600 18px 'JetBrains Mono','Noto Sans Tamil',monospace;color:#000;transition:all .35s;animation:in .4s ease both}
+.cnd code{color:#000}
+.cnd.look{border-color:#facc15;background:#fef9c3}
+.cnd.hit{border-color:#16a34a;background:#dcfce7}
+.cnd.miss{opacity:.55}
+.cnd b.y{color:#15803d}.cnd b.n{color:#b91c1c}
+.stg{position:relative;background:#e5e7eb;border-radius:12px;padding:16px;display:flex;justify-content:center;overflow-x:auto;min-height:200px}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pgx{position:relative;flex:none;background:#fff;box-shadow:0 4px 14px #0004;color:#000}
+.bx{position:absolute;box-sizing:border-box;transition:all .7s ease}
+.mg{position:absolute;border:1px dashed #db2777;transition:opacity .6s}
+.tx{position:absolute;color:#000}
+.hid{opacity:0}
+.sav{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#15803d;color:#fff;font-weight:800;border-radius:999px;padding:4px 16px;white-space:nowrap;animation:pop .4s ease}
+.tb b{white-space:nowrap;overflow:hidden;font-size:clamp(11px,4.1vw,17px)}
+.hero h1,.hero p{white-space:nowrap;overflow:hidden;max-width:100%}.hero h1{font-size:clamp(17px,5.6vw,38px);padding:0 2px;line-height:1.55}.hero p{display:block;font-size:clamp(16px,5.2vw,30px);padding-bottom:8px}
+@media (max-width:600px){.footer-name{font-size:clamp(13px,3.9vw,17px);padding:8px 12px;gap:10px}.fph{width:40px;height:40px}main.pg{margin:0;padding:12px 10px 30px}.big{font-size:18px}table.tr{font-size:16px}table.tr td,table.tr th{padding:4px 8px}}
+.info{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:18px}
+.info section{margin:0}
+.mrow{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 14px;margin:8px 0;border-radius:12px;background:#fff;border:2px solid #e2e8f0;overflow:hidden;font-weight:600;font-size:17px;color:#000}
+.mrow span,.mrow b{position:relative;z-index:1}.mrow b{font-size:21px}
+.mrow i{position:absolute;inset:0 auto 0 0;width:var(--w);background:color-mix(in srgb,var(--bc) 25%,#fff);animation:grow 1.4s ease-out both}
+@keyframes grow{from{width:0}}
+.mtot{text-align:center;font-weight:800;font-size:20px;color:#15803d}
+@media (max-width:700px){.info{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important}.res .ok{transform:scale(1)}}
+</style>
+<style>.try{border:3px dashed #7c3aed!important;background:#f5f3ff!important}.tbar2{color:#6d28d9;font:800 19px/1.4 "Noto Sans Tamil",sans-serif;margin:0 0 12px}</style><style id="nochal">.chal{display:none!important}</style><style id="phonefit">@media (max-width:700px){.grid,.hero,.x-grid,.x-hero{grid-template-columns:minmax(0,1fr)!important}.grid>*,.hero>*,.x-grid>*,.x-hero>*{min-width:0}.hcard,.x-hcard,.lc,.x-lc,section,.tchr,.x-tchr{max-width:100%;min-width:0}h1,h2,h3,h4,p,li,a,.bubble,.x-bub,.lcb,.x-lcb,.mrow{overflow-wrap:anywhere}pre{max-width:100%;overflow-x:auto}img,svg,video,canvas{max-width:100%}#grid{grid-template-columns:minmax(0,1fr)!important}.vvsig{max-width:100%;white-space:normal!important;flex-wrap:wrap}.vvsig *{white-space:normal!important;min-width:0}}</style><style id="hdrtop">html body header.hero{padding:10px 16px 16px!important}html body header.hero .tag{margin:0!important;font-size:14px!important}html body header.hero h1:not(.lhd){font-size:clamp(1.35rem,4.2vw,2.2rem)!important;line-height:1.3!important;margin:6px 0 2px!important}html body header.hero>p{font-size:15px!important;margin:0!important}html body header.hero .teach{margin-top:8px!important}html body header.hero .bubble{text-align:center!important}html body .x-hero{padding-top:8px!important}</style><style id="modhb">html:root body .x-ph,html:root body .tchr .ph,html:root body .tcut,html:root body #view .tcut{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important}.hico2{position:relative;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;overflow:hidden;vertical-align:middle;margin-right:6px;flex:none;background:conic-gradient(from 200deg,#ef4444,#f97316,#facc15,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444);border:1.5px solid #fff;box-shadow:inset 0 -3px 6px #0003,0 2px 5px #0005}.hico2 svg{width:66%;height:66%;position:relative;z-index:1}.hico2:after{content:"";position:absolute;top:-20%;left:-80%;width:45%;height:140%;background:linear-gradient(100deg,#fff0,#fffb,#fff0);transform:rotate(18deg);animation:hico2W 3.2s ease-in-out infinite;z-index:2}@keyframes hico2W{0%,55%{left:-80%}100%{left:140%}}html:root body .hbtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;background:linear-gradient(160deg,#fde047,#facc15 45%,#f59e0b)!important;color:#1e1b4b!important;border:2px solid #fff!important;border-radius:22px!important;box-shadow:0 0 0 2px #f59e0b,0 4px 10px #0004!important;font-family:"Baloo Thambi 2","Noto Sans Tamil",sans-serif!important;font-weight:800!important;letter-spacing:.04em!important;text-transform:uppercase;padding:5px 14px 5px 6px!important;text-decoration:none!important;line-height:1.2!important}html:root body .hbtn.hic-only{padding:4px!important;border-radius:50%!important}html:root body .hbtn.hic-only .hico2{margin:0}html:root body #homeBtn.hbtn,html:root body #xhome.hbtn{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important;font-size:0!important;color:transparent!important;border-radius:50%!important}html:root body #homeBtn.hbtn span:not(.hico2),html:root body #xhome.hbtn span:not(.hico2){display:none!important}html:root body #homeBtn.hbtn .hico2,html:root body #xhome.hbtn .hico2{width:54px;height:54px;margin:0;border:3px solid #fff;box-shadow:inset 0 -5px 9px #0003,0 4px 12px #0006}@media (prefers-reduced-motion:reduce){.hico2:after{animation:none;display:none}}</style><style id="modalign">
+#xgrid,.grid:has(>.lc),#grid{grid-auto-rows:auto!important;align-items:stretch!important;gap:18px!important}
+.lc,.x-lc{height:auto!important;border:1.5px solid var(--c)!important;border-radius:16px!important;box-shadow:0 5px 16px color-mix(in srgb,var(--c) 16%,transparent)!important;padding:14px 16px!important;gap:12px!important}
+.lca,.x-lca{width:84px!important;height:70px!important;border-radius:14px!important;align-self:flex-start}
+.lca svg,.x-lca svg{width:78px!important;height:62px!important}
+.lcb,.x-lcb{gap:5px!important}
+.lcb h3,.x-lcb h3{font-size:18px!important;line-height:1.25!important}
+.lcb p,.x-lcb p{font-size:13.5px!important;line-height:1.45!important}
+.lcc,.x-lcc{margin-top:auto!important}
+.lcbtn,.x-lcbtn{margin-top:8px!important;align-self:flex-end!important;border-radius:999px!important;padding:7px 18px!important;font-size:14px!important}
+#grid>a.lc{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto auto 1fr;column-gap:10px;row-gap:6px;align-content:stretch}
+#grid>a.lc>b,#grid>a.lc>h3,#grid>a.lc>code{grid-column:1/-1}
+#grid>a.lc>b{justify-self:start;font-size:14px!important;padding:2px 12px!important}
+#grid>a.lc>h3{font-size:18px!important;line-height:1.3!important}
+#grid>a.lc>code{font-size:14px!important}
+#grid>a.lc>.tt{grid-column:1;grid-row:4;align-self:end;justify-self:start;margin:6px 0 0!important;padding:5px 12px!important;font-size:13.5px!important;line-height:1.2}
+#grid>a.lc>span{grid-column:2;grid-row:4;align-self:end;justify-self:end;margin:6px 0 0!important;border-radius:999px!important;padding:6px 18px!important;font-size:15px!important;line-height:1.2}
+.tb{padding:6px 12px 8px!important}
+.tb b{font-size:15px!important;line-height:1.3!important;margin-bottom:6px!important}
+.ls{flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;gap:6px!important;max-width:1100px!important;margin:0 auto!important;align-items:center}
+.ls a{flex:none!important;min-width:40px!important;width:auto!important;height:34px;display:inline-flex!important;align-items:center;justify-content:center;padding:0 12px!important;line-height:1!important;border-radius:9px!important}
+.ls a.hbtn{min-width:34px!important;padding:0!important;height:34px}
+main.pg .hero{padding:16px 18px!important;border-radius:20px!important;margin-bottom:14px}
+main.pg .hero h1{font-size:clamp(20px,3vw,30px)!important;line-height:1.35!important}
+main.pg .hero p{font-size:clamp(16px,2.2vw,22px)!important;margin-top:2px!important;padding-bottom:4px!important;text-underline-offset:5px!important}
+@media (max-width:700px){.lca,.x-lca{width:72px!important;height:60px!important}.lca svg,.x-lca svg{width:66px!important;height:54px!important}}
+</style><style id="hdcompact">
+.tb>b{display:none!important}
+.tb{padding:6px 10px!important}
+.top:has(>.ls)>b,.top:has(>.ls)>small{display:none!important}
+.top:has(>.ls){padding:6px 10px!important}
+.x-hero,.hero:has(>.hcard){gap:12px!important;padding-top:8px!important}
+.x-hcard,.hcard{padding:14px 20px!important;border-radius:20px!important}
+.x-hcard h1,.hcard h1{font-size:clamp(22px,3vw,34px)!important;margin:0 0 4px!important;line-height:1.25!important}
+.x-stats,.stats{margin-top:8px!important;gap:6px!important;padding:0 40px!important}
+.x-stat,.stat{padding:3px 10px!important;font-size:12.5px!important;border-radius:11px!important}
+.x-stat b,.stat b{font-size:16px!important}
+.x-bub,.tchr .bubble{font-size:13.5px!important;line-height:1.5!important;padding:6px 12px!important;border-width:2px!important}
+html:root body .x-ph,html:root body .tchr .ph{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;max-width:56px!important;max-height:56px!important}
+html body .x-tchr,html body .tchr{gap:12px!important;margin-top:4px!important}
+.lca,.x-lca{width:76px!important;height:64px!important}
+.lca svg,.x-lca svg{width:70px!important;height:56px!important}
+.lcb h3,.x-lcb h3{font-size:17px!important}
+.lcb p,.x-lcb p{font-size:13px!important}
+.lc,.x-lc{padding:12px 14px!important}
+#xgrid,.grid:has(>.lc),#grid{gap:16px!important;margin-top:16px!important}
+main.pg .hero{padding:10px 16px!important;border-radius:16px!important;margin-bottom:12px!important}
+main.pg .hero h1{font-size:clamp(18px,2.4vw,24px)!important;line-height:1.3!important;padding:0!important}
+main.pg .hero p{font-size:clamp(14px,1.8vw,17px)!important;margin-top:0!important;padding-bottom:2px!important;text-decoration-thickness:2px!important;text-underline-offset:4px!important}
+main.pg .hero .sub{font-size:14px!important;margin-top:4px!important}
+.ls{gap:5px!important}
+.ls a{height:30px!important;font-size:13.5px!important;padding:0 10px!important;min-width:36px!important;border-radius:8px!important}
+.ls a.hbtn{min-width:30px!important;height:30px!important;padding:0!important}
+@media (max-width:700px){.x-stats,.stats{padding:0!important}}
+</style></head>
+<body>
+<div class="tb"><b>+2 கணினி பயன்பாடுகள்<br>செய்முறைப் பயிற்சிகள் (Practicals)</b><nav class="ls" id="ls" aria-label="பயிற்சிகள்"></nav></div>
+<main id="app" class="pg"></main>
+<footer><span class="vvsig" style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #15803d;border-radius:999px;padding:2px 10px 2px 2px;vertical-align:middle;margin:4px auto"><img src="data:image/jpeg;base64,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" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;flex:none;margin:0"><span style="display:flex;flex-direction:column;text-align:left;font:700 9.5px/1.35 'Noto Sans',Arial,sans-serif;color:#15803d;letter-spacing:.2px;white-space:nowrap"><span>VIDHYA V PG.ASST. COMPUTER SCIENCE.</span><span>GHSS NIMMIYAMPATTU, TIRUPATHUR DISTRICT.</span></span></span></footer>
+<script>/* MiniPHP – a small PHP interpreter for classroom programs (runs offline in the browser) */
+const MiniPHP=(()=>{
+class PArr{constructor(){this.m=new Map();this.next=0}
+ static nk(k){if(typeof k==='boolean')return k?1:0;if(typeof k==='number')return Math.trunc(k);if(k===null)return '';if(typeof k==='string'&&/^(0|-?[1-9]\d*)$/.test(k))return parseInt(k);return k}
+ set(k,v){if(k===undefined){k=this.next}k=PArr.nk(k);this.m.set(k,v);if(typeof k==='number'&&k>=this.next)this.next=k+1}
+ get(k){return this.m.get(PArr.nk(k))}has(k){return this.m.has(PArr.nk(k))}
+ clone(){const a=new PArr();for(const[k,v]of this.m)a.m.set(k,v instanceof PArr?v.clone():v);a.next=this.next;return a}
+ get size(){return this.m.size}vals(){return[...this.m.values()]}}
+class PErr extends Error{constructor(kind,msg,line){super(msg);this.kind=kind;this.line=line}}
+const KW=new Set(['echo','print','if','else','elseif','while','do','for','foreach','as','switch','case','default','break','continue','function','return','static','global','array','true','false','null','and','or','not','endif','endwhile','endfor','endforeach']);
+function lex(src){const T=[];let i=0,line=1,php=false;const n=src.length;
+ const push=(t,v,extra)=>T.push(Object.assign({t,v,line},extra||{}));
+ while(i<n){
+  if(!php){let j=src.indexOf('<?php',i),k=src.indexOf('<?=',i);let st=-1,len=0,eq=false;
+   if(j>=0&&(k<0||j<=k)){st=j;len=5}else if(k>=0){st=k;len=3;eq=true}
+   const txt=st<0?src.slice(i):src.slice(i,st);if(txt)push('html',txt);line+=(txt.match(/\n/g)||[]).length;if(st<0)break;i=st+len;php=true;if(eq)push('id','echo');continue}
+  const c=src[i];
+  if(c==='\n'){line++;i++;continue}if(/\s/.test(c)){i++;continue}
+  if(src.startsWith('?>',i)){push('op',';');i+=2;if(src[i]==='\n'){i++;line++}php=false;continue}
+  if(c==='#'||src.startsWith('//',i)){while(i<n&&src[i]!=='\n'&&!src.startsWith('?>',i))i++;continue}
+  if(src.startsWith('/*',i)){const e=src.indexOf('*/',i+2);const end=e<0?n:e+2;line+=(src.slice(i,end).match(/\n/g)||[]).length;i=end;continue}
+  if(c==='$'&&/[A-Za-z_]/.test(src[i+1]||'')){let j=i+1;while(j<n&&/\w/.test(src[j]))j++;push('var',src.slice(i+1,j));i=j;continue}
+  if(/\d/.test(c)||(c==='.'&&/\d/.test(src[i+1]||''))){let m=src.slice(i).match(/^(\d*\.\d+|\d+\.?\d*)([eE][+-]?\d+)?/)[0];push('num',m.includes('.')||/e/i.test(m)?parseFloat(m):parseInt(m));i+=m.length;continue}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<n&&/\w/.test(src[j]))j++;push('id',src.slice(i,j));i=j;continue}
+  if(c==='"'||c==="'"){let j=i+1,s='';const l0=line;while(j<n&&src[j]!==c){if(src[j]==='\\'&&j+1<n){s+=src[j]+src[j+1];j+=2;continue}if(src[j]==='\n')line++;s+=src[j++]}
+   if(j>=n)throw new PErr('Parse','syntax error, unterminated string',l0);push('str',s,{dq:c==='"'});i=j+1;continue}
+  const ops=['===','!==','<=>','**=','.=','+=','-=','*=','/=','%=','==','!=','<>','<=','>=','&&','||','++','--','=>','->','::','**'];
+  const o=ops.find(o=>src.startsWith(o,i));if(o){push('op',o);i+=o.length;continue}
+  if('+-*/%=<>!.,;(){}[]?:&|'.includes(c)){push('op',c);i++;continue}
+  throw new PErr('Parse',`syntax error, unexpected character "${c}"`,line)}
+ push('eof','');return T}
+function unescDQ(s){return s.replace(/\\([nrtv\\$"e0]|x[0-9a-fA-F]{1,2})/g,(m,a)=>a==='n'?'\n':a==='r'?'\r':a==='t'?'\t':a==='v'?'\v':a==='e'?'\x1b':a==='0'?'\0':a[0]==='x'?String.fromCharCode(parseInt(a.slice(1),16)):a)}
+function parse(T){let p=0;const pk=(o=0)=>T[p+o],nx=()=>T[p++];
+ const isOp=(v,o=0)=>pk(o).t==='op'&&pk(o).v===v,isKw=(v,o=0)=>pk(o).t==='id'&&pk(o).v.toLowerCase()===v;
+ const desc=t=>t.t==='eof'?'end of file':t.t==='var'?'variable "$'+t.v+'"':t.t==='str'?'string content':t.t==='num'?'integer "'+t.v+'"':t.t==='html'?'inline html':(t.t==='id'?'identifier "':'token "')+t.v+'"';
+ const err=(t=pk())=>{throw new PErr('Parse','syntax error, unexpected '+desc(t),t.line)};
+ const eat=v=>{if(isOp(v))return nx();if(v===';'&&pk().t==='html')return;err()};
+ const eatKw=v=>{if(isKw(v))return nx();err()};
+ function block(){if(isOp('{')){nx();const b=[];while(!isOp('}')){if(pk().t==='eof')err();b.push(stmt())}nx();return{k:'blk',b}}return stmt()}
+ function altBlock(...ends){const b=[];while(!ends.some(e=>isKw(e))){if(pk().t==='eof')err();b.push(stmt())}return{k:'blk',b}}
+ function stmt(){const t=pk(),line=t.line;
+  if(t.t==='html'){nx();return{k:'html',v:t.v,line}}
+  if(isOp(';')){nx();return{k:'nop'}}
+  if(isOp('{'))return block();
+  if(t.t==='id'){const w=t.v.toLowerCase();
+   if(w==='echo'){nx();const a=[expr()];while(isOp(',')){nx();a.push(expr())}eat(';');return{k:'echo',a,line}}
+   if(w==='if'){nx();eat('(');const c=expr();eat(')');
+    if(isOp(':')){nx();const th=altBlock('elseif','else','endif');let el=null;const chain=[];
+     while(isKw('elseif')){nx();eat('(');const c2=expr();eat(')');eat(':');chain.push([c2,altBlock('elseif','else','endif')])}
+     if(isKw('else')){nx();eat(':');el=altBlock('endif')}eatKw('endif');eat(';');
+     for(let i=chain.length-1;i>=0;i--)el={k:'if',c:chain[i][0],th:chain[i][1],el,line};return{k:'if',c,th,el,line}}
+    const th=block();let el=null;
+    if(isKw('elseif')){T[p]={...T[p],v:'if'};el=stmt()}else if(isKw('else')){nx();el=block()}
+    return{k:'if',c,th,el,line}}
+   if(w==='while'){nx();eat('(');const c=expr();eat(')');let b;if(isOp(':')){nx();b=altBlock('endwhile');nx();eat(';')}else b=block();return{k:'while',c,b,line}}
+   if(w==='do'){nx();const b=block();eatKw('while');eat('(');const c=expr();eat(')');eat(';');return{k:'do',c,b,line}}
+   if(w==='for'){nx();eat('(');const L=end=>{const a=[];if(isOp(end))return a;a.push(expr());while(isOp(',')){nx();a.push(expr())}return a};
+    const i1=L(';');eat(';');const c=L(';');eat(';');const i3=L(')');eat(')');let b;if(isOp(':')){nx();b=altBlock('endfor');nx();eat(';')}else b=block();return{k:'for',i1,c,i3,b,line}}
+   if(w==='foreach'){nx();eat('(');const a=expr();eatKw('as');let kv=null,v=lval();if(isOp('=>')){nx();kv=v;v=lval()}eat(')');let b;if(isOp(':')){nx();b=altBlock('endforeach');nx();eat(';')}else b=block();return{k:'foreach',a,kv,v,b,line}}
+   if(w==='switch'){nx();eat('(');const s=expr();eat(')');eat('{');const cs=[];
+    while(!isOp('}')){if(isKw('case')){nx();const e=expr();if(isOp(':')||isOp(';'))nx();else err();cs.push({e,b:[]})}else if(isKw('default')){nx();if(isOp(':')||isOp(';'))nx();else err();cs.push({e:null,b:[]})}else{if(!cs.length||pk().t==='eof')err();cs[cs.length-1].b.push(stmt())}}
+    nx();return{k:'switch',s,cs,line}}
+   if(w==='break'||w==='continue'){nx();let lv=1;if(pk().t==='num')lv=nx().v;eat(';');return{k:w,lv,line}}
+   if(w==='return'){nx();let e=null;if(!isOp(';')&&pk().t!=='html')e=expr();eat(';');return{k:'ret',e,line}}
+   if(w==='function'&&pk(1).t==='id'){nx();const name=nx().v;eat('(');const ps=[];
+    while(!isOp(')')){let ref=false;if(isOp('&')){nx();ref=true}if(pk().t!=='var')err();const pn=nx().v;let d=null;if(isOp('=')){nx();d=expr()}ps.push({n:pn,d,ref});if(isOp(','))nx();else if(!isOp(')'))err()}
+    nx();if(!isOp('{'))err();const b=block();return{k:'func',name,ps,b,line}}
+   if(w==='static'&&pk(1).t==='var'){nx();const vs=[];do{if(isOp(','))nx();const n=nx().v;let e=null;if(isOp('=')){nx();e=expr()}vs.push({n,e})}while(isOp(','));eat(';');return{k:'static',vs,line}}
+   if(w==='global'){nx();const vs=[];do{if(isOp(','))nx();if(pk().t!=='var')err();vs.push(nx().v)}while(isOp(','));eat(';');return{k:'global',vs,line}}
+   if(['else','elseif','case','default','endif','endwhile','endfor','endforeach'].includes(w))err()}
+  const e=expr();eat(';');return{k:'expr',e,line}}
+ function lval(){const e=postfix();if(e.k!=='var'&&e.k!=='idx')err();return e}
+ const ASG=['=','+=','-=','*=','/=','.=','%=','**='];
+ function expr(){return lowOr()}
+ function lowOr(){let l=lowAnd();while(isKw('or')){const line=nx().line;l={k:'bin',o:'||',l,r:lowAnd(),line}}return l}
+ function lowAnd(){let l=assign();while(isKw('and')){const line=nx().line;l={k:'bin',o:'&&',l,r:assign(),line}}return l}
+ function assign(){const st=p;const l=tern();if(pk().t==='op'&&ASG.includes(pk().v)){if(l.k!=='var'&&l.k!=='idx')err();const o=nx().v,line=pk().line;return{k:'asg',o,l,r:assign(),line}}return l}
+ function tern(){let c=bin(0);if(isOp('?')){nx();if(isOp(':')){nx();return{k:'elvis',c,b:tern()}}const a=assign();eat(':');return{k:'tern',c,a,b:assign()}}return c}
+ const LV=[['||'],['&&'],['==','!=','===','!==','<>','<=>'],['<','>','<=','>='],['.'],['+','-'],['*','/','%']];
+ function bin(lv){if(lv>=LV.length)return pow();let l=bin(lv+1);while(pk().t==='op'&&LV[lv].includes(pk().v)){const t=nx();l={k:'bin',o:t.v,l,r:bin(lv+1),line:t.line}}return l}
+ function pow(){const b=unary();if(isOp('**')){nx();return{k:'bin',o:'**',l:b,r:pow()}}return b}
+ function unary(){const t=pk();
+  if(t.t==='op'&&(t.v==='!'||t.v==='-'||t.v==='+')){nx();return{k:'un',o:t.v,e:unary(),line:t.line}}
+  if(t.t==='op'&&(t.v==='++'||t.v==='--')){nx();const e=lval();return{k:'inc',o:t.v,pre:true,e,line:t.line}}
+  if(t.t==='op'&&t.v==='('&&pk(1).t==='id'&&/^(int|integer|float|double|string|bool|boolean|array)$/i.test(pk(1).v)&&isOp(')',2)){nx();const ty=nx().v.toLowerCase();nx();return{k:'cast',ty,e:unary()}}
+  if(t.t==='id'&&t.v.toLowerCase()==='print'){nx();return{k:'print',e:assign(),line:t.line}}
+  return postfix()}
+ function postfix(){let e=primary();
+  for(;;){if(isOp('[')){const line=nx().line;if(isOp(']')){nx();e={k:'idx',b:e,i:null,line};continue}const i=expr();eat(']');e={k:'idx',b:e,i,line};continue}
+   if(isOp('++')||isOp('--')){if(e.k!=='var'&&e.k!=='idx')break;const o=nx().v;e={k:'inc',o,pre:false,e,line:pk().line};continue}break}
+  return e}
+ function args(){eat('(');const a=[];while(!isOp(')')){a.push(expr());if(isOp(','))nx();else if(!isOp(')'))err()}nx();return a}
+ function primary(){const t=pk();
+  if(t.t==='var'){nx();return{k:'var',n:t.v,line:t.line}}
+  if(t.t==='num'){nx();return{k:'lit',v:t.v}}
+  if(t.t==='str'){nx();return t.dq?interp(t.v,t.line):{k:'lit',v:t.v.replace(/\\([\\'])/g,'$1')}}
+  if(isOp('(')){nx();const e=expr();eat(')');return e}
+  if(isOp('[')){nx();return arrLit(']')}
+  if(t.t==='id'){const w=t.v.toLowerCase();
+   if(w==='true'){nx();return{k:'lit',v:true}}if(w==='false'){nx();return{k:'lit',v:false}}if(w==='null'){nx();return{k:'lit',v:null}}
+   if(w==='array'&&isOp('(',1)){nx();nx();return arrLit(')')}
+   if(['isset','empty'].includes(w)){nx();eat('(');const a=[expr()];while(isOp(',')){nx();a.push(expr())}eat(')');return{k:w,a,line:t.line}}
+   if(isOp('(',1)&&!KW.has(w)){nx();return{k:'call',n:t.v,a:args(),line:t.line}}
+   if(/^[A-Z_][A-Z0-9_]*$/.test(t.v)&&!KW.has(w)){nx();return{k:'const',n:t.v,line:t.line}}}
+  err()}
+ function arrLit(end){const it=[];while(!isOp(end)){const a=expr();if(isOp('=>')){nx();it.push([a,expr()])}else it.push([null,a]);if(isOp(','))nx();else if(!isOp(end))err()}nx();return{k:'arr',it}}
+ function interp(raw,line){const parts=[];let i=0,buf='';
+  while(i<raw.length){const c=raw[i];
+   if(c==='\\'&&i+1<raw.length){buf+=raw[i]+raw[i+1];i+=2;continue}
+   if(c==='{'&&raw[i+1]==='$'){let d=1,j=i+1;while(j<raw.length&&d){if(raw[j]==='{')d++;else if(raw[j]==='}')d--;j++}
+    if(buf){parts.push({k:'lit',v:unescDQ(buf)});buf=''}const sub=parse2('<?php '+raw.slice(i+1,j-1)+';');parts.push(sub);i=j;continue}
+   if(c==='$'&&/[A-Za-z_]/.test(raw[i+1]||'')){let j=i+1;while(j<raw.length&&/\w/.test(raw[j]))j++;let e={k:'var',n:raw.slice(i+1,j),line};
+    if(raw[j]==='['){const m=raw.slice(j).match(/^\[(-?\d+|[A-Za-z_]\w*|'[^']*'|\$\w+)\]/);if(m){let ks=m[1],ke;if(ks[0]==='$')ke={k:'var',n:ks.slice(1),line};else if(/^-?\d+$/.test(ks))ke={k:'lit',v:parseInt(ks)};else ke={k:'lit',v:ks.replace(/^'|'$/g,'')};e={k:'idx',b:e,i:ke,line};j+=m[0].length}}
+    if(buf){parts.push({k:'lit',v:unescDQ(buf)});buf=''}parts.push(e);i=j;continue}
+   buf+=c;i++}
+  if(buf)parts.push({k:'lit',v:unescDQ(buf)});
+  if(!parts.length)return{k:'lit',v:''};if(parts.length===1&&parts[0].k==='lit')return parts[0];return{k:'cat',parts,line}}
+ const prog=[];while(pk().t!=='eof')prog.push(stmt());return prog}
+function parse2(src){const T=lex(src);let p=0;return(function(){const pr=parse(T);const s=pr.find(x=>x.k==='expr');return s?s.e:{k:'lit',v:''}})()}
+/* ---------- runtime ---------- */
+function fmtNum(x){if(Number.isInteger(x))return String(x);if(!isFinite(x))return x>0?'INF':(x<0?'-INF':'NAN');let s=String(Number(x.toPrecision(14)));if(/e/.test(s)){const m=s.match(/^(-?[\d.]+)e([+-])(\d+)$/);s=m[1]+'E'+m[2]+m[3]}return s}
+function run(src,opt={}){const file=opt.file||'program.php';let out='',steps=0;const MAX=opt.max||200000;
+ const warn=(m,line)=>{out+=`<br />\n<b>Warning</b>:  ${m} in <b>${file}</b> on line <b>${line}</b><br />\n`};
+ const toStr=(v,line)=>{if(v===null||v===undefined||v===false)return'';if(v===true)return'1';if(typeof v==='number')return fmtNum(v);if(v instanceof PArr){warn('Array to string conversion',line);return'Array'}return String(v)};
+ const toNum=(v,line)=>{if(typeof v==='number')return v;if(v===null||v===undefined||v===false)return 0;if(v===true)return 1;if(v instanceof PArr)throw new PErr('Fatal','Uncaught TypeError: Unsupported operand types: array',line);
+  const s=String(v).trim();const m=s.match(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);if(!m){throw new PErr('Fatal',`Uncaught TypeError: Unsupported operand types: string "${v}" is non-numeric`,line)}if(m[0].length<s.length)warn('A non-numeric value encountered',line);return /[.eE]/.test(m[0])?parseFloat(m[0]):parseInt(m[0])};
+ const truthy=v=>!(v===null||v===undefined||v===false||v===0||v===''||v==='0'||(v instanceof PArr&&v.size===0));
+ const isNumStr=v=>typeof v==='string'&&/^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/.test(v);
+ const loose=(a,b)=>{if(typeof a==='number'&&typeof b==='number')return a==b;if(typeof a==='boolean'||typeof b==='boolean'||a===null||b===null)return truthy(a)===truthy(b);
+  if(typeof a==='number'&&isNumStr(b)||typeof b==='number'&&isNumStr(a)||isNumStr(a)&&isNumStr(b))return Number(a)==Number(b);if(typeof a==='number'||typeof b==='number')return String(a)===String(b);
+  if(a instanceof PArr&&b instanceof PArr){if(a.size!==b.size)return false;for(const[k,v]of a.m)if(!b.m.has(k)||!loose(v,b.m.get(k)))return false;return true}return String(a)===String(b)};
+ const cmp=(a,b)=>{if(typeof a==='string'&&typeof b==='string'&&!(isNumStr(a)&&isNumStr(b)))return a<b?-1:a>b?1:0;const x=typeof a==='string'?(isNumStr(a)?Number(a):a):toNum(a),y=typeof b==='string'?(isNumStr(b)?Number(b):b):toNum(b);if(typeof x==='string'||typeof y==='string'){const s=String(x),t=String(y);return s<t?-1:s>t?1:0}return x<y?-1:x>y?1:0};
+ const strict=(a,b)=>{if(a instanceof PArr&&b instanceof PArr)return loose(a,b);if(typeof a==='number'&&typeof b==='number')return Number.isInteger(a)===Number.isInteger(b)&&a===b;return a===b};
+ const funcs=new Map(),statics=new Map(),consts=new Map(Object.entries({PHP_EOL:'\n',PHP_INT_MAX:9007199254740991,M_PI:Math.PI,PHP_VERSION:'8.2.0'}));
+ const G={};let curF=null;
+ class Brk{constructor(n){this.n=n}}class Cnt{constructor(n){this.n=n}}class Ret{constructor(v){this.v=v}}
+ let lastLine=0;const tick=line=>{if(line)lastLine=line;if(++steps>MAX)throw new PErr('Fatal','Maximum execution time of 30 seconds exceeded (infinite loop?)',lastLine)};
+ const B={strlen:s=>toStr(s).length,strrev:s=>[...toStr(s)].reverse().join(''),strtoupper:s=>toStr(s).toUpperCase(),strtolower:s=>toStr(s).toLowerCase(),ucfirst:s=>{s=toStr(s);return s.charAt(0).toUpperCase()+s.slice(1)},ucwords:s=>toStr(s).replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()),lcfirst:s=>{s=toStr(s);return s.charAt(0).toLowerCase()+s.slice(1)},
+  str_repeat:(s,n)=>toStr(s).repeat(Math.max(0,toNum(n))),str_word_count:s=>(toStr(s).match(/[A-Za-z'-]+/g)||[]).length,strpos:(h,n)=>{const i=toStr(h).indexOf(toStr(n));return i<0?false:i},str_replace:(a,b,s)=>toStr(s).split(toStr(a)).join(toStr(b)),
+  substr:(s,st,l)=>{s=toStr(s);st=toNum(st);if(st<0)st=Math.max(0,s.length+st);let e=l===undefined||l===null?s.length:(toNum(l)<0?s.length+toNum(l):st+toNum(l));return s.slice(st,e)},trim:s=>toStr(s).trim(),ltrim:s=>toStr(s).replace(/^\s+/,''),rtrim:s=>toStr(s).replace(/\s+$/,''),strcmp:(a,b)=>{a=toStr(a);b=toStr(b);return a<b?-1:a>b?1:0},nl2br:s=>toStr(s).replace(/\n/g,'<br />\n'),
+  abs:x=>Math.abs(toNum(x)),sqrt:x=>Math.sqrt(toNum(x)),pow:(a,b)=>Math.pow(toNum(a),toNum(b)),round:(x,d)=>{const f=Math.pow(10,d?toNum(d):0);return Math.round(toNum(x)*f)/f+0.0},floor:x=>Math.floor(toNum(x)),ceil:x=>Math.ceil(toNum(x)),intdiv:(a,b)=>Math.trunc(toNum(a)/toNum(b)),pi:()=>Math.PI,
+  rand:(a,b)=>a===undefined?Math.floor(Math.random()*2147483647):toNum(a)+Math.floor(Math.random()*(toNum(b)-toNum(a)+1)),mt_rand:(a,b)=>B.rand(a,b),
+  min:(...a)=>{const v=a.length===1&&a[0]instanceof PArr?a[0].vals():a;return v.reduce((m,x)=>cmp(x,m)<0?x:m)},max:(...a)=>{const v=a.length===1&&a[0]instanceof PArr?a[0].vals():a;return v.reduce((m,x)=>cmp(x,m)>0?x:m)},
+  count:a=>a instanceof PArr?a.size:1,sizeof:a=>B.count(a),array_sum:a=>a.vals().reduce((s,x)=>s+toNum(x),0),array_product:a=>a.vals().reduce((s,x)=>s*toNum(x),1),in_array:(n,a)=>a.vals().some(x=>loose(x,n)),
+  implode:(g,a)=>{if(g instanceof PArr)[g,a]=[a===undefined?'':a,g];return a.vals().map(x=>toStr(x)).join(toStr(g))},join:(g,a)=>B.implode(g,a),explode:(d,s)=>{const r=new PArr();toStr(s).split(toStr(d)).forEach(x=>r.set(undefined,x));return r},
+  array_keys:a=>{const r=new PArr();for(const k of a.m.keys())r.set(undefined,k);return r},array_values:a=>{const r=new PArr();a.vals().forEach(v=>r.set(undefined,v));return r},array_reverse:a=>{const r=new PArr();[...a.m].reverse().forEach(([k,v])=>typeof k==='number'?r.set(undefined,v):r.set(k,v));return r},
+  range:(a,b,s)=>{const r=new PArr();a=toNum(a);b=toNum(b);s=Math.abs(s?toNum(s):1);if(a<=b)for(let i=a;i<=b;i+=s)r.set(undefined,i);else for(let i=a;i>=b;i-=s)r.set(undefined,i);return r},
+  is_numeric:v=>typeof v==='number'||isNumStr(v),is_int:v=>typeof v==='number'&&Number.isInteger(v),is_string:v=>typeof v==='string',is_array:v=>v instanceof PArr,is_float:v=>typeof v==='number'&&!Number.isInteger(v),is_bool:v=>typeof v==='boolean',is_null:v=>v===null||v===undefined,
+  intval:v=>Math.trunc(typeof v==='string'?(parseFloat(v)||0):toNum(v)),floatval:v=>typeof v==='string'?(parseFloat(v)||0):toNum(v),strval:v=>toStr(v),gettype:v=>v===null||v===undefined?'NULL':typeof v==='boolean'?'boolean':typeof v==='number'?(Number.isInteger(v)?'integer':'double'):v instanceof PArr?'array':'string',
+  number_format:(x,d)=>{d=d?toNum(d):0;return toNum(x).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',').replace(/(\.\d*?),/g,'$1')},
+  date:f=>{const D=new Date(),p=n=>String(n).padStart(2,'0'),M=['January','February','March','April','May','June','July','August','September','October','November','December'],W=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];return toStr(f).replace(/[dDjlmMnFYyHhisA]/g,c=>({d:p(D.getDate()),j:D.getDate(),D:W[D.getDay()].slice(0,3),l:W[D.getDay()],m:p(D.getMonth()+1),n:D.getMonth()+1,M:M[D.getMonth()].slice(0,3),F:M[D.getMonth()],Y:D.getFullYear(),y:String(D.getFullYear()).slice(2),H:p(D.getHours()),h:p(D.getHours()%12||12),i:p(D.getMinutes()),s:p(D.getSeconds()),A:D.getHours()<12?'AM':'PM'})[c])},
+  print_r:(v,r)=>{const f=(v,ind)=>{if(!(v instanceof PArr))return toStr(v);let s='Array\n'+ind+'(\n';for(const[k,x]of v.m)s+=ind+'    ['+k+'] => '+f(x,ind+'        ')+'\n';return s+ind+')\n'};const s=f(v,'');if(truthy(r))return s;out+=s;return true},
+  var_dump:(...a)=>{const f=(v,ind)=>{if(v===null||v===undefined)return ind+'NULL\n';if(typeof v==='boolean')return ind+'bool('+v+')\n';if(typeof v==='number')return ind+(Number.isInteger(v)?'int(':'float(')+fmtNum(v)+')\n';if(typeof v==='string')return ind+'string('+new TextEncoder().encode(v).length+') "'+v+'"\n';let s=ind+'array('+v.size+') {\n';for(const[k,x]of v.m)s+=ind+'  ['+(typeof k==='number'?k:'"'+k+'"')+']=>\n'+f(x,ind+'  ');return s+ind+'}\n'};a.forEach(v=>out+=f(v,''));return null},
+  printf:(f,...a)=>{const s=B.sprintf(f,...a);out+=s;return s.length},
+  sprintf:(f,...a)=>{let i=0;return toStr(f).replace(/%(%|([-+0 ]*)(\d+)?(?:\.(\d+))?([sdfFuxXbco]))/g,(m,all,fl,w,pr,t)=>{if(all==='%')return'%';let v=a[i++],s;if(t==='d'||t==='u')s=String(Math.trunc(toNum(v)));else if(t==='f'||t==='F')s=toNum(v).toFixed(pr===undefined?6:+pr);else if(t==='x')s=Math.trunc(toNum(v)).toString(16);else if(t==='X')s=Math.trunc(toNum(v)).toString(16).toUpperCase();else if(t==='b')s=Math.trunc(toNum(v)).toString(2);else if(t==='o')s=Math.trunc(toNum(v)).toString(8);else if(t==='c')s=String.fromCharCode(toNum(v));else{s=toStr(v);if(pr!==undefined)s=s.slice(0,+pr)}if(fl&&fl.includes('+')&&/[dfF]/.test(t)&&toNum(v)>=0)s='+'+s;if(w&&s.length<+w)s=fl&&fl.includes('-')?s.padEnd(+w):s.padStart(+w,fl&&fl.includes('0')?'0':' ');return s})},
+  define:(n,v)=>{consts.set(toStr(n),v);return true},function_exists:n=>funcs.has(toStr(n).toLowerCase())||toStr(n).toLowerCase()in B,
+  max_:0};
+ const REF={sort:1,rsort:1,asort:1,arsort:1,ksort:1,krsort:1,array_push:1,array_pop:1,array_shift:1,array_unshift:1,shuffle:1};
+ function scope(){return curF?curF.vars:G}
+ function getVar(n,line,quiet){if(n==='this')return null;const S=scope();if(!(n in S)){if(!quiet)warn('Undefined variable $'+n,line);return null}return S[n]}
+ function ref(e,create){/* returns {get,set} */
+  if(e.k==='var'){const S=scope();return{get:()=>S[e.n],set:v=>{S[e.n]=v},has:()=>e.n in S}}
+  if(e.k==='idx'){const br=ref(e.b,true);return{get:()=>{const a=br.get();if(!(a instanceof PArr))return undefined;const k=e.i===null?undefined:ev(e.i);return a.get(k)},
+   set:v=>{let a=br.get();if(a===undefined||a===null||a===''){a=new PArr();br.set(a)}if(!(a instanceof PArr)){if(typeof a==='string')throw new PErr('Fatal','Uncaught Error: [] operator not supported for strings',e.line);throw new PErr('Fatal','Uncaught Error: Cannot use a scalar value as an array',e.line)}a.set(e.i===null?undefined:ev(e.i),v)},has:()=>{const a=br.get();return a instanceof PArr&&e.i!==null&&a.has(ev(e.i))}}}
+  throw new PErr('Fatal','Cannot assign to this expression',e.line)}
+ const cp=v=>v instanceof PArr?v.clone():v;
+ function arith(o,a,b,line){if(o==='.')return toStr(a,line)+toStr(b,line);if(o==='+'&&a instanceof PArr&&b instanceof PArr){const r=a.clone();for(const[k,v]of b.m)if(!r.m.has(k))r.set(k,cp(v));return r}
+  const x=toNum(a,line),y=toNum(b,line);
+  switch(o){case'+':return x+y;case'-':return x-y;case'*':return x*y;case'**':return Math.pow(x,y);
+   case'/':if(y===0)throw new PErr('Fatal','Uncaught DivisionByZeroError: Division by zero',line);return x/y;
+   case'%':{const xi=Math.trunc(x),yi=Math.trunc(y);if(yi===0)throw new PErr('Fatal','Uncaught DivisionByZeroError: Modulo by zero',line);return xi%yi}}}
+ function ev(e){switch(e.k){
+  case'lit':return e.v;
+  case'var':return getVar(e.n,e.line);
+  case'cat':return e.parts.map(p=>toStr(ev(p),e.line)).join('');
+  case'const':if(consts.has(e.n))return consts.get(e.n);throw new PErr('Fatal',`Uncaught Error: Undefined constant "${e.n}"`,e.line);
+  case'idx':{if(e.i===null)throw new PErr('Fatal','Uncaught Error: Cannot use [] for reading',e.line);const a=ev(e.b),k=ev(e.i);
+   if(typeof a==='string'){let i=toNum(k);if(i<0)i+=a.length;if(i>=a.length||i<0){warn(`Uninitialized string offset ${toNum(k)}`,e.line);return''}return a[i]}
+   if(!(a instanceof PArr)){if(a!==null)warn('Trying to access array offset on value of type '+B.gettype(a).replace('integer','int').replace('double','float'),e.line);else warn('Trying to access array offset on value of type null',e.line);return null}
+   if(!a.has(k)){warn(typeof PArr.nk(k)==='number'?`Undefined array key ${PArr.nk(k)}`:`Undefined array key "${k}"`,e.line);return null}return a.get(k)}
+  case'arr':{const a=new PArr();for(const[k,v]of e.it)a.set(k===null?undefined:ev(k),cp(ev(v)));return a}
+  case'asg':{const r=ref(e.l);if(e.o==='='){const v=cp(ev(e.r));r.set(v);return v}
+   const cur=e.l.k==='var'?getVar(e.l.n,e.line):ev(e.l);const v=arith(e.o.slice(0,-1),cur,ev(e.r),e.line);r.set(v);return v}
+  case'inc':{const r=ref(e.e);let old=e.e.k==='var'?(r.has()?r.get():(warn('Undefined variable $'+e.e.n,e.line),null)):r.get();let nv;
+   if(old===null||old===undefined)nv=e.o==='++'?1:null;else if(typeof old==='string'&&!isNumStr(old))nv=e.o==='++'?strInc(old):old;else nv=toNum(old)+(e.o==='++'?1:-1);r.set(nv);return e.pre?nv:old}
+  case'un':{const v=ev(e.e);if(e.o==='!')return!truthy(v);if(e.o==='-')return-toNum(v,e.line);return toNum(v,e.line)}
+  case'cast':{const v=ev(e.e);if(e.ty.startsWith('int'))return B.intval(v);if(e.ty==='float'||e.ty==='double')return B.floatval(v);if(e.ty==='string')return toStr(v);if(e.ty.startsWith('bool'))return truthy(v);if(v instanceof PArr)return v;const a=new PArr();if(v!==null)a.set(undefined,v);return a}
+  case'print':{const v=toStr(ev(e.e),e.line);out+=v;return 1}
+  case'tern':return truthy(ev(e.c))?ev(e.a):ev(e.b);
+  case'elvis':{const v=ev(e.c);return truthy(v)?v:ev(e.b)}
+  case'isset':return e.a.every(x=>{try{const r=ref(x);return r.has()&&r.get()!==null&&r.get()!==undefined}catch(_){return false}});
+  case'empty':{try{const r=ref(e.a[0]);return!r.has()||!truthy(r.get())}catch(_){return!truthy(ev(e.a[0]))}}
+  case'bin':{if(e.o==='&&')return truthy(ev(e.l))&&truthy(ev(e.r));if(e.o==='||')return truthy(ev(e.l))||truthy(ev(e.r));
+   const a=ev(e.l),b=ev(e.r);switch(e.o){case'==':return loose(a,b);case'!=':case'<>':return!loose(a,b);case'===':return strict(a,b);case'!==':return!strict(a,b);
+    case'<':return cmp(a,b)<0;case'>':return cmp(a,b)>0;case'<=':return cmp(a,b)<=0;case'>=':return cmp(a,b)>=0;case'<=>':return cmp(a,b)}return arith(e.o,a,b,e.line)}
+  case'call':return call(e);}
+  throw new PErr('Fatal','Unsupported expression',e.line)}
+ function strInc(s){if(!s)return'1';let a=s.split(''),i=a.length-1;for(;i>=0;i--){const c=a[i];if(c==='z'){a[i]='a'}else if(c==='Z'){a[i]='A'}else if(c==='9'){a[i]='0'}else if(/[a-yA-Y0-8]/.test(c)){a[i]=String.fromCharCode(c.charCodeAt(0)+1);return a.join('')}else return a.join('')}const f=s[0];return(f==='z'?'a':f==='Z'?'A':'1')+a.join('')}
+ function call(e){const n=e.n.toLowerCase();tick(e.line);
+  if(funcs.has(n)){const f=funcs.get(n);if(e.a.length<f.ps.filter(p=>!p.d).length)throw new PErr('Fatal',`Uncaught ArgumentCountError: Too few arguments to function ${f.name}(), ${e.a.length} passed and at least ${f.ps.filter(p=>!p.d).length} expected`,e.line);
+   const vars={},refs=[];f.ps.forEach((p,i)=>{if(i<e.a.length){if(p.ref&&(e.a[i].k==='var'||e.a[i].k==='idx')){const r=ref(e.a[i]);vars[p.n]=r.get();refs.push([p.n,r])}else vars[p.n]=cp(ev(e.a[i]))}else vars[p.n]=ev(p.d)});
+   const saved=curF;curF={f,vars};if(depth++>500)throw new PErr('Fatal','Maximum function nesting level reached',e.line);let rv=null;
+   try{execAll(f.b.b)}catch(x){if(x instanceof Ret)rv=x.v;else{depth--;curF=saved;throw x}}depth--;refs.forEach(([pn,r])=>r.set(curF.vars[pn]));curF=saved;return rv}
+  if(REF[n]){const r=ref(e.a[0]);let a=r.get();if(!(a instanceof PArr))throw new PErr('Fatal',`Uncaught TypeError: ${n}(): Argument #1 ($array) must be of type array`,e.line);
+   const vals=a.vals(),ents=[...a.m];let res=true,na;const num=(x,y)=>cmp(x,y);
+   const rebuild=list=>{const t=new PArr();list.forEach(v=>t.set(undefined,v));return t};
+   switch(n){case'sort':na=rebuild(vals.sort(num));break;case'rsort':na=rebuild(vals.sort((x,y)=>num(y,x)));break;
+    case'asort':na=new PArr();ents.sort((x,y)=>num(x[1],y[1])).forEach(([k,v])=>na.set(k,v));break;case'arsort':na=new PArr();ents.sort((x,y)=>num(y[1],x[1])).forEach(([k,v])=>na.set(k,v));break;
+    case'ksort':na=new PArr();ents.sort((x,y)=>num(x[0],y[0])).forEach(([k,v])=>na.set(k,v));break;case'krsort':na=new PArr();ents.sort((x,y)=>num(y[0],x[0])).forEach(([k,v])=>na.set(k,v));break;
+    case'shuffle':na=rebuild(vals.sort(()=>Math.random()-.5));break;
+    case'array_push':e.a.slice(1).forEach(x=>a.set(undefined,cp(ev(x))));res=a.size;na=a;break;
+    case'array_pop':{const ks=[...a.m.keys()];if(!ks.length)return null;const k=ks.pop();res=a.m.get(k);a.m.delete(k);a.next=0;for(const kk of a.m.keys())if(typeof kk==='number'&&kk>=a.next)a.next=kk+1;na=a;break}
+    case'array_shift':{if(!ents.length)return null;res=ents[0][1];na=new PArr();ents.slice(1).forEach(([k,v])=>typeof k==='number'?na.set(undefined,v):na.set(k,v));break}
+    case'array_unshift':{na=new PArr();e.a.slice(1).forEach(x=>na.set(undefined,cp(ev(x))));ents.forEach(([k,v])=>typeof k==='number'?na.set(undefined,v):na.set(k,v));res=na.size;break}}
+   r.set(na);return res}
+  if(n in B&&n!=='max_'){const args=e.a.map(ev);return B[n](...args)}
+  throw new PErr('Fatal',`Uncaught Error: Call to undefined function ${e.n}()`,e.line)}
+ let depth=0;
+ function hoist(list){for(const s of list){if(s.k==='func'){const n=s.name.toLowerCase();if(funcs.has(n)||n in B)throw new PErr('Fatal',`Cannot redeclare ${s.name}()`,s.line);funcs.set(n,s)}}}
+ function execAll(list){for(const s of list)exec(s)}
+ function loopBody(b){try{exec(b)}catch(x){if(x instanceof Brk){if(x.n>1)throw new Brk(x.n-1);return'break'}if(x instanceof Cnt){if(x.n>1)throw new Cnt(x.n-1);return'cont'}throw x}}
+ function exec(s){tick(s.line);switch(s.k){
+  case'nop':return;case'html':out+=s.v;return;
+  case'echo':s.a.forEach(x=>{const v=toStr(ev(x),s.line);out+=v});return;
+  case'expr':ev(s.e);return;
+  case'blk':execAll(s.b);return;
+  case'if':if(truthy(ev(s.c)))exec(s.th);else if(s.el)exec(s.el);return;
+  case'while':while(truthy(ev(s.c))){tick(s.line);if(loopBody(s.b)==='break')break}return;
+  case'do':do{tick(s.line);if(loopBody(s.b)==='break')break}while(truthy(ev(s.c)));return;
+  case'for':for(s.i1.forEach(ev);!s.c.length||truthy(s.c.map(ev).pop());s.i3.forEach(ev)){tick(s.line);if(loopBody(s.b)==='break')break}return;
+  case'foreach':{const a=ev(s.a);if(!(a instanceof PArr)){warn('foreach() argument must be of type array|object, '+B.gettype(a).replace('integer','int').replace('double','float').replace('NULL','null')+' given',s.line);return}
+   for(const[k,v]of[...a.clone().m]){tick(s.line);if(s.kv)ref(s.kv).set(k);ref(s.v).set(cp(v));if(loopBody(s.b)==='break')break}return}
+  case'switch':{const v=ev(s.s);let i=s.cs.findIndex(c=>c.e&&loose(v,ev(c.e)));if(i<0)i=s.cs.findIndex(c=>!c.e);if(i<0)return;
+   try{for(;i<s.cs.length;i++)execAll(s.cs[i].b)}catch(x){if(x instanceof Brk){if(x.n>1)throw new Brk(x.n-1);return}if(x instanceof Cnt){if(x.n>1)throw new Cnt(x.n-1);return}throw x}return}
+  case'break':throw new Brk(s.lv);case'continue':throw new Cnt(s.lv);
+  case'ret':if(!curF)throw new Ret(s.e?ev(s.e):null);throw new Ret(s.e?ev(s.e):null);
+  case'func':if(!funcs.has(s.name.toLowerCase()))funcs.set(s.name.toLowerCase(),s);return;
+  case'static':{if(!curF)return;s.vs.forEach(v=>{const key=curF.f.name.toLowerCase()+'$'+v.n;if(!statics.has(key))statics.set(key,{v:v.e?ev(v.e):null});const box=statics.get(key);
+    Object.defineProperty(curF.vars,v.n,{get:()=>box.v,set:x=>{box.v=x},enumerable:true,configurable:true})});return}
+  case'global':{if(!curF)return;s.vs.forEach(n=>Object.defineProperty(curF.vars,n,{get:()=>G[n],set:x=>{G[n]=x},enumerable:true,configurable:true}));return}}}
+ try{const prog=parse(lex(src));const walk=l=>{hoist(l.filter(x=>x.k==='func'))};walk(prog);
+  try{execAll(prog)}catch(x){if(x instanceof Ret){}else if(x instanceof Brk||x instanceof Cnt)throw new PErr('Fatal',"'break' not in the 'loop' or 'switch' context",0);else throw x}
+  return{out,ok:true}}
+ catch(x){if(x instanceof PErr){const head=x.kind==='Parse'?'Parse error':'Fatal error';out+=`<br />\n<b>${head}</b>:  ${x.message} in <b>${file}</b>`+(x.line?` on line <b>${x.line}</b>`:'')+'<br />\n';return{out,ok:false,err:x}}
+  out+=`<br />\n<b>Fatal error</b>:  ${String(x&&x.message||x)}<br />\n`;return{out,ok:false,err:x}}}
+return{run,fmtNum}})();
+if(typeof module!=='undefined')module.exports=MiniPHP;
+</script>
+<script>
+const PHOTO='data:image/jpeg;base64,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';
+const E=s=>s,C=['#7c3aed','#db2777','#ea580c','#059669','#2563eb','#c026d3','#0891b2','#ca8a04','#e11d48','#0d9488'];
+const fmt=x=>String(Number(x.toPrecision(14)));
+const W=['One','Two','Three','Four','Five'];
+const P=[
+{id:'pm1',no:1,f:'Adobe PageMaker 7.0',t:'பேஜ்மேக்கர் – ஆவணத்தை வடிவமைத்தல்',
+aim:'பேஜ்மேக்கரில் A4 அளவில் 4 பக்கங்கள் கொண்ட ஆவணத்தை உருவாக்கி, HAPPINESS உரையை வடிவூட்டி, happiness என்ற பெயரில் சேமித்தல்.',
+steps:['Start → All Programs → Adobe → PageMaker 7.0 என்பதைத் திறக்க வேண்டும்.','File → New (Ctrl + N) அழுத்த வேண்டும். Document Setup இல் Page size <code>A4</code>, Number of pages <code>4</code>, Margins: Inside 0.75, Outside 0.75, Top 1.25, Bottom 0.75 inches என அமைத்து OK அழுத்த வேண்டும்.','Text tool ஐத் தேர்ந்து, கொடுக்கப்பட்ட HAPPINESS உரையை தட்டச்சு செய்ய வேண்டும்.','HAPPINESS ஐத் தேர்ந்து: Arial, 18 pt, Leading 22, Bold, மையம் (<code>Shift + Ctrl + C</code>).','பத்தியைத் தேர்ந்து: Arial, 12 pt, Leading 20, நேர்த்தி (<code>Shift + Ctrl + J</code>).','<code>Ctrl + S</code> அழுத்தி, File name இல் <code>happiness</code> எனத் தட்டச்சு செய்து Save அழுத்த வேண்டும்.'],
+in:[['pg','பக்கங்களின் எண்ணிக்கை',4],['h','தலைப்பு எழுத்தளவு (pt)',18],['b','உரை எழுத்தளவு (pt)',12],['l','உரை Leading',20]],
+code:v=>`Document Setup
+  Page size        : A4
+  Number of pages  : ${v.pg}
+  Margins (inches) : Inside 0.75, Outside 0.75, Top 1.25, Bottom 0.75
+HAPPINESS
+  Arial, ${v.h} pt, Bold, Center
+Paragraph
+  Arial, ${v.b} pt, Leading ${v.l}, Justify
+File name : happiness`,
+run:()=>[],
+pm:v=>`<div style='color:#111;background:#e5e7eb;padding:14px;border-radius:8px'><div style='background:#fff;max-width:520px;margin:auto;padding:40px 26px 40px;box-shadow:0 4px 14px #0004;min-height:280px'><div style='text-align:center;font:bold ${v.h}px Arial,sans-serif;margin-bottom:10px;color:#111'>HAPPINESS</div><div style='text-align:justify;font:${v.b}px/${v.l}px Arial,sans-serif;color:#111'>Happiness is often confused with fun, good living, and riches. Sometimes fun is equated with happiness. Fun is what we experience while doing an activity, whereas happiness is a residual and long-lasting feeling. The path to happiness is long and full of challenges. Happiness requires life-long pursuit.</div></div><div style='text-align:center;font-size:13px;margin-top:8px;color:#334155'>A4 – ${v.pg} பக்கங்கள் – happiness.pub சேமிக்கப்பட்டது ✔</div></div>`},
+{id:'pm2',no:2,f:'Adobe PageMaker 7.0',bar:'Adobe PageMaker 7.0 – [Untitled-1]',t:'பேஜ்மேக்கர் – அறிவிப்புப் பலகையை உருவாக்குதல்',
+aim:'பேஜ்மேக்கரில் Cyan பெட்டியும் அதன் மேல் கருப்புத் தலைப்புப் பட்டையும் வரைந்து, Student Notice Board என்ற மாணவர் அறிவிப்புப் பலகையை உருவாக்குதல்.',
+steps:['Start → All Programs → Adobe → PageMaker 7.0 என்பதைத் திறக்க வேண்டும்.','File → New (<code>Ctrl + N</code>) கிளிக் செய்து OK அழுத்த வேண்டும். Untitled-1 ஆவணம் தோன்றும்.','Rectangle tool மூலம் <code>100 mm × 100 mm</code> பெட்டியை வரைந்து Cyan நிறம் நிரப்பி, Tint ஐ 25% ஆக மாற்ற வேண்டும்.','இதேபோல் <code>100 mm × 15 mm</code> பெட்டியை வரைந்து Black நிறம் நிரப்பி, Cyan பெட்டியின் மேல்பகுதியில் வைக்க வேண்டும்.','Text tool மூலம் கருப்புப் பெட்டியில் <code>Student Notice Board</code> என தட்டச்சு செய்து, உரையைத் தேர்ந்து (<code>Ctrl + A</code>) Character Control palette இல் Reverse (வெள்ளை நிறம்) செய்து, மையப்படுத்த வேண்டும் (<code>Shift + Ctrl + C</code>).'],
+in:[['w','அகலம் (mm)',100],['h','உயரம் (mm)',100],['bh','தலைப்புப் பட்டை உயரம் (mm)',15],['t','Cyan Tint (%)',25]],
+code:v=>`Rectangle 1
+  Size : ${v.w} mm x ${v.h} mm
+  Fill : Cyan, Tint ${v.t} %
+Rectangle 2
+  Size : ${v.w} mm x ${v.bh} mm
+  Fill : Black
+  Position : top of Rectangle 1
+Text : "Student Notice Board" (Reverse, Center)`,
+run:()=>[],
+pm:v=>{const k=2.2,w=Math.min(Math.max(v.w,20),150)*k,h=Math.min(Math.max(v.h,20),150)*k,b=Math.min(Math.max(v.bh,5),40)*k,t=Math.min(Math.max(v.t,0),100)/100;return `<div style='color:#111;background:#e5e7eb;padding:14px;border-radius:8px;overflow-x:auto'><div style='background:#fff;padding:24px;box-shadow:0 4px 14px #0004;display:flex;justify-content:center'><div style='position:relative;width:${w}px;height:${h}px;border:1px solid #111;background:rgba(0,174,239,${t})'><div style='position:absolute;top:0;left:0;right:0;height:${b}px;background:#000;color:#fff;font:bold ${Math.round(Math.max(9,Math.min(b*.5,22)))}px Times New Roman,serif;display:flex;align-items:center;justify-content:center;text-align:center'>Student Notice Board</div></div></div><div style='text-align:center;font-size:13px;margin-top:8px;color:#334155'>${v.w} × ${v.h} mm – Cyan ${v.t}% – கருப்புப் பட்டை ${v.bh} mm ✔</div></div>`}},
+{id:'pm3',no:3,f:'Adobe PageMaker 7.0',bar:'Adobe PageMaker 7.0 – [Untitled-1]',t:'பேஜ்மேக்கர் – விசிட்டிங் கார்டை உருவாக்குதல்',
+aim:'பேஜ்மேக்கரில் 95 × 55 mm செவ்வகத்தில் பெயர், நிறுவனம், முகவரி கொண்ட விசிட்டிங் கார்டை உருவாக்குதல்.',
+steps:['Start → All Programs → Adobe → PageMaker 7.0 என்பதைத் திறக்க வேண்டும்.','File → New (<code>Ctrl + N</code>) கிளிக் செய்து OK அழுத்த வேண்டும். Untitled-1 ஆவணம் தோன்றும்.','File → Preferences → General (<code>Ctrl + K</code>) இல் Measurements in ஐ <code>Millimeters</code> ஆக மாற்ற வேண்டும்.','Rectangle tool மூலம் செவ்வகம் வரைந்து, Control Palette இல் Width <code>95 mm</code>, Height <code>55 mm</code> என மாற்ற வேண்டும்.','Text tool மூலம் <code>S. Barath Kumar</code> என தட்டச்சு செய்து, Times New Roman, Bold ஆக வடிவூட்ட வேண்டும்.','<code>Vision TECH</code> என தட்டச்சு செய்து, Times New Roman, 40 pt, Leading 48 ஆக மாற்றி, முதல் எழுத்து V ஐப் பெரிதாக்க வேண்டும்.','<code>5, Annai Avenue, Trichy - 17</code> மற்றும் <code>Ph : 0431 - 2780000</code> என தட்டச்சு செய்து, கீழ் வலது புறம் வைக்க வேண்டும்.'],
+in:[['w','அகலம் (mm)',95],['h','உயரம் (mm)',55],['s','Vision TECH எழுத்தளவு (pt)',40]],
+code:v=>`Rectangle
+  Width : ${v.w} mm, Height : ${v.h} mm
+Text 1 : S. Barath Kumar
+  Times New Roman, Bold
+Text 2 : Vision TECH
+  Times New Roman, ${v.s} pt, Bold
+Text 3 : 5, Annai Avenue, Trichy - 17
+         Ph : 0431 - 2780000
+  Position : bottom right`,
+run:()=>[],
+pm:v=>{const k=2.6,w=Math.min(Math.max(v.w,40),120)*k,h=Math.min(Math.max(v.h,30),100)*k,s=Math.min(Math.max(v.s,10),44)*.917;return `<div style='color:#111;background:#e5e7eb;padding:14px;border-radius:8px;overflow-x:auto'><div style='background:#fff;padding:24px;box-shadow:0 4px 14px #0004;display:flex;justify-content:center'><div style='width:${w}px;height:${h}px;border:2px solid #111;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font-family:Times New Roman,serif;font-weight:bold;color:#111;background:#fff'><div style='font-size:12px'>S. Barath Kumar</div><div style='font-size:${s}px;line-height:1.1;margin-left:6px'><span style='font-size:1.25em'>V</span>ision TECH</div><div style='font-size:11px;text-align:right;line-height:1.35'>5, Annai Avenue, Trichy - 17<br>Ph : 0431 - 2780000</div></div></div><div style='text-align:center;font-size:13px;margin-top:8px;color:#334155'>${v.w} × ${v.h} mm – Vision TECH ${v.s} pt ✔</div></div>`}},
+{id:'pm4',no:4,f:'Adobe PageMaker 7.0',bar:'Adobe PageMaker 7.0 – [Untitled-1]',t:'பேஜ்மேக்கர் – ஒரு லேபிளை (Label) உருவாக்குதல்',
+aim:'பேஜ்மேக்கரில் Name, STD, Section, School, Subject கொண்ட லேபிளை (Label) உருவாக்குதல்.',
+steps:['Start → All Programs → Adobe → PageMaker 7.0 என்பதைத் திறக்க வேண்டும்.','File → New (<code>Ctrl + N</code>) கிளிக் செய்து OK அழுத்த வேண்டும். Untitled-1 ஆவணம் தோன்றும்.','<code>Ctrl + K</code> அழுத்தி, Measurements in ஐ <code>Millimeters</code> ஆக மாற்ற வேண்டும்.','Rounded corner rectangle tool மூலம் வட்டமான மூலைகள் கொண்ட பெட்டியை வரைந்து, Control Palette இல் Width, Height ஐ அமைக்க வேண்டும்.','Text tool மூலம் <code>Name :</code>, <code>STD :</code>, <code>Section :</code>, <code>School :</code>, <code>Subject :</code> என ஒவ்வொரு வரியாக தட்டச்சு செய்ய வேண்டும்.','உரையைத் தேர்ந்து Times New Roman, Bold, தேவையான எழுத்தளவு (எ.கீ. 14 pt) ஆக வடிவூட்ட வேண்டும்.','ஒவ்வொரு வரியின் பின்னும் புள்ளிக் கோடு (.......) சேர்க்க வேண்டும் (அல்லது Tab மற்றும் dotted leader). உரையை பெட்டிக்குள் வைக்க வேண்டும்.','<code>Ctrl + S</code> அழுத்தி, File name இல் <code>label</code> எனத் தட்டச்சு செய்து Save அழுத்த வேண்டும்.'],
+in:[['w','அகலம் (mm)',100],['h','உயரம் (mm)',55],['s','எழுத்தளவு (pt)',14]],
+code:v=>`Rounded rectangle
+  Width : ${v.w} mm, Height : ${v.h} mm
+Text : Name, STD, Section, School, Subject
+  Times New Roman, ${v.s} pt, Bold
+Dotted line after each label`,
+run:()=>[],
+pm:v=>{const k=2.6,w=Math.min(Math.max(v.w,40),130)*k,h=Math.min(Math.max(v.h,30),100)*k,s=Math.min(Math.max(v.s,8),22)*.917,rows=['Name','STD','Section','School','Subject'].map(x=>`<div style='display:flex;align-items:flex-end;gap:6px'><span>${x} :</span><i style='flex:1;border-bottom:2px dotted #111;height:.8em'></i></div>`).join('');return `<div style='color:#111;background:#e5e7eb;padding:14px;border-radius:8px;overflow-x:auto'><div style='background:#fff;padding:24px;box-shadow:0 4px 14px #0004;display:flex;justify-content:center'><div style='width:${w}px;height:${h}px;border:2px solid #111;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-around;overflow:hidden;font-family:Times New Roman,serif;font-weight:bold;font-size:${s}px;color:#111;background:#fff'>${rows}</div></div><div style='text-align:center;font-size:13px;margin-top:8px;color:#334155'>${v.w} × ${v.h} mm – ${v.s} pt ✔</div></div>`}},
+{id:'p5',f:'p1.php',t:'PHP ஐப் பயன்படுத்தி எண்கணித செயல்பாடுகளைச் செய்தல்',
+aim:'10 மற்றும் 5 என இரண்டு மதிப்புகளைக் கொண்ட மாறிகளைக் கொண்டு கூட்டல், கழித்தல், பெருக்கல், வகுத்தல் மற்றும் வகுமீதி செயல்பாடுகளைச் செய்து, வெளியீட்டை தனித்தனியான வரிகளில் கொடுக்க PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்.',
+in:[['a','$num1',10],['b','$num2',5]],
+code:v=>`<?php
+$num1 = ${v.a};
+$num2 = ${v.b};
+$sum = $num1 + $num2;
+$sub = $num1 - $num2;
+$mul = $num1 * $num2;
+$div = $num1 / $num2;
+$mod = $num1 % $num2;
+echo "The sum of $num1 and $num2 is: $sum";
+echo "The subtraction of $num1 and $num2 is: $sub";
+echo "The multiplication of $num1 and $num2 is: $mul";
+echo "The division of $num1 and $num2 is: $div";
+echo "The modulus of $num1 and $num2 is: $mod";
+?>`,
+run:v=>{const a=v.a,b=v.b,o=[`The sum of ${a} and ${b} is: ${a+b}`,`The subtraction of ${a} and ${b} is: ${a-b}`,`The multiplication of ${a} and ${b} is: ${a*b}`];
+if(!b)return o.concat(['!Fatal error: Uncaught DivisionByZeroError: Division by zero']);
+return o.concat([`The division of ${a} and ${b} is: ${fmt(a/b)}`,`The modulus of ${a} and ${b} is: ${a%b}`])}},
+{id:'p6',f:'p2.php',t:'If … elseif … else கூற்றைப்பயன்படுத்தி PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்',
+aim:'ஒரு மாறியில் ஒரு மதிப்பை இருத்தி, அந்த மதிப்பு 5 ஐ விட சிறியதா, பெரியதா அல்லது சமமானதா என்பதை சோதிக்க PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்.',
+in:[['n','$num',10]],
+code:v=>`<?php
+$num = ${v.n};
+if ($num < 5)
+{
+  echo "The number is less than 5.";
+}
+elseif ($num > 5)
+{
+  echo "The number is greater than 5.";
+}
+else
+{
+  echo "The number is equal to 5.";
+}
+?>`,
+run:v=>[v.n<5?'The number is less than 5.':v.n>5?'The number is greater than 5.':'The number is equal to 5.']},
+{id:'p7',f:'p3.php',t:'Switch கூற்றைப் பயன்படுத்தி PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்',
+aim:'Switch கூற்றைப் பயன்படுத்தி கொடுக்கப்பட்ட எண்ணை எழுத்துக்களில் அச்சிட PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்.',
+in:[['n','$num',3]],
+code:v=>`<?php
+$num = ${v.n};
+switch ($num)
+{
+  case 1:
+    echo "One";
+    break;
+  case 2:
+    echo "Two";
+    break;
+  case 3:
+    echo "Three";
+    break;
+  case 4:
+    echo "Four";
+    break;
+  case 5:
+    echo "Five";
+    break;
+  default:
+    echo "Number is not between 1 to 5.";
+    break;
+}
+?>`,
+run:v=>[v.n>=1&&v.n<=5?W[v.n-1]+'.':'Number is not between 1 to 5.']},
+{id:'p8',f:'p4.php',t:'While மடக்கைப் பயன்படுத்தி PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்',
+aim:'While மடக்கைப் பயன்படுத்தி 1 முதல் 10 வரை உள்ள எண்களை அச்சிட PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்.',
+in:[['n','கடைசி எண்',10]],box:1,
+code:v=>`<?php
+$number = 1;
+while ($number <= ${v.n})
+{
+  echo "$number <br>";
+  $number++;
+}
+?>`,
+run:v=>Array.from({length:Math.min(Math.max(v.n,0),50)},(_,i)=>String(i+1))},
+{id:'p9',f:'p5.php',t:'for மடக்கைப் பயன்படுத்தி PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்',
+aim:'for மடக்கைப் பயன்படுத்தி 1 முதல் 10 வரை உள்ள எண்களின் கூட்டுத்தொகை மற்றும் பெருக்கற்பலனைக் காண PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்.',
+in:[['n','கடைசி எண் (அதிகபட்சம் 20)',10]],
+code:v=>`<?php
+$sum = 0;
+$product = 1;
+for ($i = 1; $i <= ${v.n}; $i++)
+{
+  $sum += $i;
+  $product *= $i;
+}
+echo "The sum of the numbers from 1 to ${v.n} is: $sum <br>";
+echo "The product of the numbers from 1 to ${v.n} is: $product <br>";
+?>`,
+run:v=>{const n=Math.min(Math.max(v.n,0),20);let s=0,p=1n;for(let i=1;i<=n;i++){s+=i;p*=BigInt(i)}
+return [`The sum of the numbers from 1 to ${v.n} is: ${s}`,`The product of the numbers from 1 to ${v.n} is: ${p}`]}},
+{id:'p10',f:'p6.php',t:'foreach மடக்கைப் பயன்படுத்தி PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்',
+aim:'foreach மடக்கைப் பயன்படுத்தி ஒரு அணியில் உள்ள உறுப்புகளை அணுகுதல், அணி உறுப்புகளை அதன் நீளத்துடன் அச்சிடுதல் மற்றும் அணியில் உள்ள உறுப்புகளின் எண்ணிக்கையைக் கொடுப்பதற்கான PHP ஸ்கிரிப்ட் ஒன்றை எழுதுதல்.',
+in:[['l','பெயர்கள் (கமாவால் பிரிக்கவும்)','Ram, Ravi, Kumar, Barath, Lavanya','t']],
+code:v=>`<?php
+$names = array(${v.l.map(x=>`'${x}'`).join(', ')});
+foreach ($names as $name)
+{
+  echo "Name: $name<br>";
+  echo "Length: " . strlen($name) . "<br><br>";
+}
+$count = count($names);
+echo "Total number of names: $count <br>";
+?>`,
+run:v=>v.l.flatMap(x=>['Name: '+x,'Length: '+x.length,'\u00a0']).concat(['Total number of names: '+v.l.length])}
+];
+const AIM={p5:'10 மற்றும் 5 ஐக் கொண்டு கூட்டல், கழித்தல், பெருக்கல், வகுத்தல், வகுமீதி காணும் PHP நிரல் எழுதுதல்.',p6:'ஒரு எண் 5 ஐ விடச் சிறியதா, பெரியதா, சமமா என்று சோதிக்கும் PHP நிரல் எழுதுதல்.',p7:'Switch கூற்றால் 1 முதல் 5 வரையிலான எண்ணை எழுத்துக்களில் அச்சிடும் PHP நிரல் எழுதுதல்.',p8:'While மடக்கால் 1 முதல் 10 வரை எண்களை அச்சிடும் PHP நிரல் எழுதுதல்.',p9:'for மடக்கால் 1 முதல் 10 வரை எண்களின் கூட்டுத்தொகை, பெருக்கற்பலன் காணும் PHP நிரல் எழுதுதல்.',p10:'foreach மடக்கால் அணியின் உறுப்புகள், அவற்றின் நீளம், எண்ணிக்கையை அச்சிடும் PHP நிரல் எழுதுதல்.'};
+P.forEach(p=>p.aim=AIM[p.id]||p.aim);
+const OP='Start → All Programs → Adobe → PageMaker 7.0 என்பதைத் திறக்க வேண்டும்.',NW='File → New (<code>Ctrl + N</code>) கிளிக் செய்ய வேண்டும். Document Setup பெட்டி திறக்கும்.',MM='<code>Ctrl + K</code> அழுத்தி, Measurements in ஐ <code>Millimeters</code> ஆக மாற்ற வேண்டும்.';
+const EX={
+pm1:[OP,NW+' Page size <code>A4</code>, Number of pages <code>4</code> என அமைக்க வேண்டும்.','Margins: Inside 0.75, Outside 0.75, Top 1.25, Bottom 0.75 inches என உள்ளிட்டு OK அழுத்த வேண்டும். Untitled-1 ஆவணம் தோன்றும்.','Text tool (T) ஐத் தேர்ந்தெடுத்து, பக்கத்தின் உள்ளே கிளிக் செய்து HAPPINESS உரையைத் தட்டச்சு செய்ய வேண்டும்.','HAPPINESS ஐத் தேர்ந்தெடுத்து Control Palette இல் Arial, 18 pt, Leading 22, Bold ஆக மாற்றி, மையப்படுத்த வேண்டும் (<code>Shift + Ctrl + C</code>).','பத்தியைத் தேர்ந்தெடுத்து Arial, 12 pt, Leading 20 ஆக மாற்றி, நேர்த்தியாக்க வேண்டும் (<code>Shift + Ctrl + J</code>).','<code>Ctrl + S</code> அழுத்தி, File name இல் <code>happiness</code> எனத் தட்டச்சு செய்து Save அழுத்த வேண்டும்.'],
+pm2:[OP,NW+' OK அழுத்த வேண்டும். Untitled-1 ஆவணம் தோன்றும்.',MM,'Rectangle tool மூலம் <code>100 mm × 100 mm</code> பெட்டியை வரைந்து, Colors palette இல் Cyan தேர்ந்தெடுத்து Tint ஐ 25% ஆக மாற்ற வேண்டும்.','இதேபோல் <code>100 mm × 15 mm</code> பெட்டியை வரைந்து Black நிரப்பி, Cyan பெட்டியின் மேல்பகுதியில் வைக்க வேண்டும் (Pointer tool மூலம் நகர்த்தலாம்).','Text tool மூலம் கருப்புப் பெட்டியில் <code>Student Notice Board</code> எனத் தட்டச்சு செய்ய வேண்டும். உரையைத் தேர்ந்தெடுத்து (<code>Ctrl + A</code>) Character Control palette இல் Reverse (வெள்ளை நிறம்) செய்து, மையப்படுத்த வேண்டும் (<code>Shift + Ctrl + C</code>).','<code>Ctrl + S</code> அழுத்தி, ஒரு பெயரிட்டுச் சேமிக்க வேண்டும்.'],
+pm3:[OP,NW+' OK அழுத்த வேண்டும். Untitled-1 ஆவணம் தோன்றும்.',MM,'Rectangle tool மூலம் செவ்வகம் வரைந்து, Control Palette இல் Width <code>95 mm</code>, Height <code>55 mm</code> என மாற்ற வேண்டும். Fill: None (Transparent), Line: Black.','Text tool மூலம் <code>S. Barath Kumar</code> எனத் தட்டச்சு செய்து, Times New Roman, Bold ஆக வடிவூட்டி, பெட்டியின் மேல் இடது புறம் வைக்க வேண்டும்.','<code>Vision TECH</code> எனத் தட்டச்சு செய்து Times New Roman, 40 pt, Leading 48, Bold ஆக மாற்ற வேண்டும். முதல் எழுத்து V ஐத் தேர்ந்தெடுத்து எழுத்தளவைப் பெரிதாக்க வேண்டும்.','<code>5, Annai Avenue, Trichy - 17</code> மற்றும் <code>Ph : 0431 - 2780000</code> எனத் தட்டச்சு செய்து, Pointer tool மூலம் கீழ் வலது புறம் நகர்த்த வேண்டும்.','<code>Ctrl + S</code> அழுத்தி, ஒரு பெயரிட்டுச் சேமிக்க வேண்டும்.']};
+P.forEach(p=>{if(EX[p.id])p.steps=EX[p.id]});
+const ALG={
+p5:['தொடங்குதல்.','<code>$num1 = 10</code>, <code>$num2 = 5</code> என மதிப்புகளை இருத்த வேண்டும்.','<code>$sum = $num1 + $num2</code> எனக் கூட்டுத்தொகை காணுதல்.','<code>$sub = $num1 - $num2</code> எனக் கழித்தல் காணுதல்.','<code>$mul = $num1 * $num2</code> எனப் பெருக்கல் காணுதல்.','<code>$div = $num1 / $num2</code> என வகுத்தல் காணுதல்.','<code>$mod = $num1 % $num2</code> என வகுமீதி காணுதல்.','ஐந்து விடைகளையும் <code>echo</code> மூலம் தனித்தனி வரிகளில் அச்சிட வேண்டும்.','நிறுத்துதல்.'],
+p6:['தொடங்குதல்.','<code>$num</code> என்ற மாறியில் ஒரு மதிப்பை இருத்த வேண்டும்.','<code>$num &lt; 5</code> எனில் "The number is less than 5." என அச்சிட வேண்டும்.','இல்லையெனில் <code>$num &gt; 5</code> எனில் "The number is greater than 5." என அச்சிட வேண்டும்.','இல்லையெனில் "The number is equal to 5." என அச்சிட வேண்டும்.','நிறுத்துதல்.'],
+p7:['தொடங்குதல்.','<code>$num</code> என்ற மாறியில் ஒரு எண்ணை இருத்த வேண்டும்.','<code>switch ($num)</code> மூலம் <code>$num</code> இன் மதிப்பை ஒவ்வொரு <code>case</code> உடனும் ஒப்பிட வேண்டும்.','<code>case 1</code> முதல் <code>case 5</code> வரை பொருந்தும் case இல் அந்த எண்ணை எழுத்தில் (One … Five) அச்சிட்டு <code>break</code> செய்ய வேண்டும்.','எந்த case உம் பொருந்தவில்லை எனில் <code>default</code> இல் "Number is not between 1 to 5." என அச்சிட வேண்டும்.','நிறுத்துதல்.'],
+p8:['தொடங்குதல்.','<code>$number = 1</code> எனத் தொடக்க மதிப்பு கொடுக்க வேண்டும்.','<code>$number &lt;= 10</code> என்ற நிபந்தனை உண்மையாக இருக்கும் வரை <code>while</code> மடக்கை இயக்க வேண்டும்.','ஒவ்வொரு சுற்றிலும் <code>$number</code> ஐ அச்சிட்டு, <code>$number++</code> என ஒன்று கூட்ட வேண்டும்.','நிபந்தனை பொய்யானதும் மடக்கிலிருந்து வெளியேறுதல்.','நிறுத்துதல்.'],
+p9:['தொடங்குதல்.','<code>$sum = 0</code>, <code>$product = 1</code> எனத் தொடக்க மதிப்பு கொடுக்க வேண்டும்.','<code>$i</code> = 1 முதல் 10 வரை <code>for</code> மடக்கை இயக்க வேண்டும்.','ஒவ்வொரு சுற்றிலும் <code>$sum += $i</code>, <code>$product *= $i</code> எனக் கணக்கிடுதல்.','<code>$sum</code>, <code>$product</code> மதிப்புகளை அச்சிட வேண்டும்.','நிறுத்துதல்.'],
+p10:['தொடங்குதல்.','<code>$names</code> என்ற அணியில் பெயர்களை இருத்த வேண்டும்.','<code>foreach ($names as $name)</code> மூலம் ஒவ்வொரு பெயரையும் அணுகுதல்.','ஒவ்வொரு பெயரையும் அதன் நீளத்தையும் (<code>strlen($name)</code>) அச்சிட வேண்டும்.','<code>count($names)</code> மூலம் பெயர்களின் எண்ணிக்கையைக் கண்டு அச்சிட வேண்டும்.','நிறுத்துதல்.']};
+const IC=[['➕','➖','✖️','➗','🧮'],['⚖️','🤔','✅'],['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣'],['🔁','🔢','🎯'],['🔄','➕','✖️','🚀'],['📋','👥','📏','🔢']];
+const STEPS=f=>[`Notepad இல் ஒரு புதிய கோப்பைத் திறக்க வேண்டும்.`,`கொடுக்கப்பட்ட PHP ஸ்கிரிப்டைத் தட்டச்சு செய்ய வேண்டும்.`,`கோப்பை <code>filename.php</code> வடிவத்தில் சேமிக்க வேண்டும். எடுத்துக்காட்டாக <code>${f}</code> என எடுத்துக் கொள்ளுதல்.`,`<code>${f}</code> என்ற கோப்பை <code>c:\\wamp64\\www\\</code> என்ற path இல் சேமிக்க வேண்டும்.`,`Wampserver இல் Apache ஐத் தொடங்க வேண்டும்.`,`வலை உலவியைத் திறந்து <code>http://localhost/${f}</code> எனத் தட்டச்சு செய்ய வேண்டும்.`,`PHP ஸ்கிரிப்டின் வெளியீட்டை வலை உலவியில் பார்வையிடுதல்.`];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const hl=s=>esc(s).replace(/(".*?")|(\$\w+)|\b(echo|if|elseif|else|while|for|foreach|as|switch|case|break|default|array)\b|(\b\d+\b)/g,(m,a,b,c,d)=>a?`<span class="s2">${a}</span>`:b?`<span class="v">${b}</span>`:c?`<span class="k">${c}</span>`:`<span class="n">${d}</span>`);
+/* ===== 🎬 அனிமேஷன் – one module per practical ===== */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ctl=h=>`<div class="actl">${h}</div>`;
+const pop=e=>{if(!e)return;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
+const $=id=>document.getElementById(id);
+const ANIM={};
+async function typeIn(e,txt,dead,ms=55){if(!e)return;e.textContent='';for(let i=0;i<txt.length;i++){if(dead()){e.textContent=txt;return}e.textContent+=txt[i];await sleep(RM?0:ms)}}
+const show=(id)=>$(id)?.classList.remove('hid');
+/* PageMaker: step player with ▶ START / ⏭ NEXT STEP / ↺ */
+function seqAnim(el,setup,steps){
+ el.innerHTML=ctl(`<button class="ab" id="ago">▶ START</button><button class="ab" id="anx" style="--bc:#2563eb">⏭ NEXT STEP</button><button class="ab gr" id="arst">↺</button>`)+`<div class="stg" id="astg"></div><div class="big" id="abig"></div>`;
+ let tok=0,k=0;
+ const reset=()=>{tok++;k=0;const s=$('astg');if(!s)return;s.innerHTML='';setup(s);$('abig').innerHTML='▶ START அல்லது ⏭ NEXT STEP அழுத்துக.'};
+ const one=async t=>{if(k>=steps.length)return false;const[cap,fn]=steps[k++],b=$('abig');if(!b)return false;b.innerHTML=`<b>படி ${k}</b> ${cap}`;pop(b);await fn(()=>t!==tok||!$('astg'));return true};
+ $('ago').onclick=async()=>{reset();const t=tok;while(await one(t)){await sleep(RM?0:1300);if(t!==tok)return}if(t===tok&&$('abig'))$('abig').insertAdjacentHTML('beforeend',' ✅')};
+ $('anx').onclick=async()=>{tok++;if(k>=steps.length)reset();await one(tok)};
+ $('arst').onclick=reset;reset()}
+const HAP='Happiness is often confused with fun, good living, and riches. Sometimes fun is equated with happiness. Fun is what we experience while doing an activity, whereas happiness is a residual and long-lasting feeling.';
+const saved=(s,name)=>s.insertAdjacentHTML('beforeend',`<div class="sav">💾 ${name} சேமிக்கப்பட்டது</div>`);
+ANIM.pm1=el=>seqAnim(el,s=>{s.innerHTML=`<div class="col"><div class="tiles sm" id="pgs"></div><div class="pgx" id="pg" style="width:210px;height:297px"><div class="mg hid" id="mg" style="left:17px;right:17px;top:28px;bottom:17px"></div><div class="tx" style="left:17px;right:17px;top:28px"><div id="h" style="font:400 11px Arial,sans-serif;text-align:left;transition:all .6s"></div><div id="b" style="font:8px/11px Arial,sans-serif;text-align:left;margin-top:6px;transition:all .6s"></div></div></div></div>`},[
+ ['File → New : Document Setup இல் Page size <b>A4</b>, Number of pages <b>4</b>.',async d=>{const g=$('pgs');for(let i=1;i<=4;i++){if(d())break;g.insertAdjacentHTML('beforeend',`<span class="tl u nw">${i}</span>`);await sleep(RM?0:250)}if($('pgs'))$('pgs').innerHTML=[1,2,3,4].map(i=>`<span class="tl u">${i}</span>`).join('')}],
+ ['Margins: Inside 0.75, Outside 0.75, Top 1.25, Bottom 0.75 inches.',async()=>show('mg')],
+ ['Text tool மூலம் <b>HAPPINESS</b> தட்டச்சு செய்தல்.',async d=>typeIn($('h'),'HAPPINESS',d,90)],
+ ['HAPPINESS : Arial, 18 pt, Bold, மையப்படுத்துதல் (Shift + Ctrl + C).',async()=>{const h=$('h');if(h)Object.assign(h.style,{fontSize:'15px',fontWeight:'700',textAlign:'center'})}],
+ ['பத்தியைத் தட்டச்சு செய்தல்.',async d=>typeIn($('b'),HAP,d,12)],
+ ['பத்தி : Arial, 12 pt, Leading 20, Justify (Shift + Ctrl + J).',async()=>{const b=$('b');if(b)Object.assign(b.style,{fontSize:'8.5px',lineHeight:'13px',textAlign:'justify'})}],
+ ['Ctrl + S : File name <b>happiness</b> எனச் சேமித்தல்.',async()=>{const s=$('astg');if(s)saved(s,'happiness.pmd')}]]);
+ANIM.pm2=el=>seqAnim(el,s=>{s.innerHTML=`<div class="pgx" style="width:260px;height:260px"><div id="r1" class="bx" style="left:20px;top:20px;width:0;height:0;border:1px solid #000"></div><div id="r2" class="bx hid" style="left:20px;top:230px;width:220px;height:33px;background:#000;color:#000;display:grid;place-items:center;font:700 14px Arial,sans-serif"><span id="t2"></span></div></div>`},[
+ ['Rectangle tool : 100 mm × 100 mm பெட்டி வரைதல்.',async()=>{const r=$('r1');if(r)Object.assign(r.style,{width:'220px',height:'220px'})}],
+ ['Colors palette : <b>Cyan</b> நிரப்புதல்.',async()=>{const r=$('r1');if(r)r.style.background='rgb(0,174,239)'}],
+ ['Tint ஐ <b>25%</b> ஆக மாற்றுதல்.',async()=>{const r=$('r1');if(r)r.style.background='rgba(0,174,239,.25)'}],
+ ['100 mm × 15 mm பெட்டி வரைந்து <b>Black</b> நிரப்புதல்.',async()=>show('r2')],
+ ['Pointer tool மூலம் கருப்புப் பெட்டியை Cyan பெட்டியின் மேல்பகுதிக்கு நகர்த்துதல்.',async()=>{const r=$('r2');if(r)r.style.top='20px'}],
+ ['Text tool : <b>Student Notice Board</b> தட்டச்சு செய்தல் (கருப்பு உரை – தெரியாது).',async d=>typeIn($('t2'),'Student Notice Board',d,60)],
+ ['Reverse : உரை வெள்ளை நிறமாக மாறுதல், மையப்படுத்துதல்.',async()=>{const r=$('r2');if(r)r.style.color='#fff'}],
+ ['Ctrl + S : சேமித்தல்.',async()=>{const s=$('astg');if(s)saved(s,'notice.pmd')}]]);
+ANIM.pm3=el=>seqAnim(el,s=>{s.innerHTML=`<div class="pgx" style="width:272px;height:172px"><div id="r1" class="bx" style="left:18px;top:18px;width:0;height:0;border:2px solid #000;font-family:'Times New Roman',serif;font-weight:700;color:#000;overflow:hidden"><div id="n" style="position:absolute;left:8px;top:5px;font-size:11px"></div><div id="v" style="position:absolute;left:0;right:0;top:44px;text-align:center;font-size:26px;transition:all .5s"></div><div id="ad" class="hid" style="position:absolute;left:8px;bottom:6px;font-size:10px;line-height:1.35;transition:all .7s">5, Annai Avenue, Trichy - 17<br>Ph : 0431 - 2780000</div></div></div>`},[
+ ['Rectangle tool : Width 95 mm, Height 55 mm.',async()=>{const r=$('r1');if(r)Object.assign(r.style,{width:'236px',height:'136px'})}],
+ ['<b>S. Barath Kumar</b> – Times New Roman, Bold, மேல் இடது புறம்.',async d=>typeIn($('n'),'S. Barath Kumar',d,60)],
+ ['<b>Vision TECH</b> – Times New Roman, 40 pt, Bold.',async d=>typeIn($('v'),'Vision TECH',d,80)],
+ ['முதல் எழுத்து <b>V</b> இன் எழுத்தளவைப் பெரிதாக்குதல்.',async()=>{const v=$('v');if(v)v.innerHTML='<span style="font-size:38px">V</span>ision TECH'}],
+ ['முகவரி, தொலைபேசி எண் தட்டச்சு செய்தல்.',async()=>show('ad')],
+ ['Pointer tool மூலம் கீழ் வலது புறம் நகர்த்துதல்.',async()=>{const a=$('ad');if(a){a.style.left='auto';a.style.right='8px';a.style.textAlign='right'}}],
+ ['Ctrl + S : சேமித்தல்.',async()=>{const s=$('astg');if(s)saved(s,'visiting.pmd')}]]);
+ANIM.pm4=el=>{const L=['Name','STD','Section','School','Subject'];seqAnim(el,s=>{s.innerHTML=`<div class="pgx" style="width:280px;height:176px"><div id="r1" class="bx" style="left:20px;top:18px;width:0;height:0;border:2px solid #000;border-radius:18px;padding:10px 16px;font:700 13px 'Times New Roman',serif;color:#000;display:flex;flex-direction:column;justify-content:space-around;overflow:hidden">${L.map((x,i)=>`<div id="l${i}" class="hid" style="display:flex;gap:6px;align-items:flex-end"><span>${x} :</span><i id="d${i}" style="flex:0;border-bottom:2px dotted #000;height:.8em;transition:flex .6s"></i></div>`).join('')}</div></div>`},[
+ ['Rounded corner rectangle tool : வட்டமான மூலைகள் கொண்ட பெட்டி வரைதல்.',async()=>{const r=$('r1');if(r)Object.assign(r.style,{width:'240px',height:'140px'})}],
+ ...L.map((x,i)=>[`Text tool : <b>${x} :</b> தட்டச்சு செய்து புள்ளிக்கோடு இடுதல்.`,async()=>{show('l'+i);await sleep(RM?0:150);const d=$('d'+i);if(d)d.style.flex='1'}]),
+ ['Ctrl + S : சேமித்தல்.',async()=>{const s=$('astg');if(s)saved(s,'label.pmd')}]])};
+/* PHP */
+const tbl=(h)=>`<div class="tw"><table class="tr"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody id="atb"></tbody></table></div>`;
+const row=(c,cls='nw')=>{const tb=$('atb');if(tb)tb.insertAdjacentHTML('beforeend',`<tr class="${cls}">${c.map(x=>`<td>${x}</td>`).join('')}</tr>`)};
+const num=(id,lo,hi,def)=>{const v=parseInt($(id)?.value,10);return isNaN(v)?def:Math.max(lo,Math.min(hi,v))};
+const fin=(html)=>{const b=$('abig');if(b){b.innerHTML=html;pop(b)}};
+ANIM.p5=el=>{el.innerHTML=ctl(`<label>$num1 = <input id="a1" type="number" value="10"></label><label>$num2 = <input id="a2" type="number" value="5"></label><button class="ab" id="ago">▶ START</button>`)+tbl(['மாறி','கோவை','மதிப்பு'])+`<div class="big" id="abig"></div>`;
+ let tok=0;$('ago').onclick=async()=>{const t=++tok,a=num('a1',-9999,9999,10),b=num('a2',-9999,9999,5);$('atb').innerHTML='';$('abig').textContent='';
+ const R=[['$sum',`${a} + ${b}`,a+b],['$sub',`${a} - ${b}`,a-b],['$mul',`${a} * ${b}`,a*b],['$div',`${a} / ${b}`,b?fmt(a/b):'DivisionByZeroError'],['$mod',`${a} % ${b}`,b?a%b:'DivisionByZeroError']];
+ for(const r of R){await sleep(RM?0:750);if(t!==tok||!$('atb'))return;row([r[0],r[1],`<b>${r[2]}</b>`]);if(!b&&r[0]==='$div'){fin('வகுத்தல் 0 ஆல் – <b>Fatal error: Division by zero</b>');return}}
+ await sleep(RM?0:400);if(t!==tok)return;fin(`echo "The sum of ${a} and ${b} is: <b>${a+b}</b>"`)}};
+ANIM.p6=el=>{el.innerHTML=ctl(`<label>$num = <input id="a1" type="number" value="10"></label><button class="ab" id="ago">▶ CHECK</button>`)+`<div class="cnds" id="acn"></div><div class="big" id="abig"></div>`;
+ const C3=[['if ($num &lt; 5)','The number is less than 5.'],['elseif ($num &gt; 5)','The number is greater than 5.'],['else','The number is equal to 5.']];
+ let tok=0;$('ago').onclick=async()=>{const t=++tok,n=num('a1',-9999,9999,10),cn=$('acn');$('abig').textContent='';cn.innerHTML=C3.map((c,i)=>`<div class="cnd" id="c${i}"><code>${c[0]}</code><span id="r${i}"></span></div>`).join('');
+ const tests=[n<5,n>5,true];
+ for(let i=0;i<3;i++){await sleep(RM?0:800);if(t!==tok||!$('c'+i))return;const e=$('c'+i);e.classList.add('look');
+  if(i<2)$('r'+i).innerHTML=` ${n} ${i?'&gt;':'&lt;'} 5 → ${tests[i]?'<b class="y">True ✔</b>':'<b class="n">False ✘</b>'}`;else $('r'+i).innerHTML=' → மற்ற இரண்டும் False';
+  await sleep(RM?0:600);if(t!==tok||!$('c'+i))return;e.classList.remove('look');if(tests[i]){e.classList.add('hit');fin(`வெளியீடு: <b>${C3[i][1]}</b>`);return}e.classList.add('miss')}}};
+ANIM.p7=el=>{el.innerHTML=ctl(`<label>$num = <input id="a1" type="number" value="3"></label><button class="ab" id="ago">▶ CHECK</button>`)+`<div class="tiles big2" id="acs"></div><div class="big" id="abig"></div>`;
+ const draw=()=>{const g=$('acs');if(g)g.innerHTML=[1,2,3,4,5].map((c,i)=>`<span class="tl cs" id="k${i}" style="--tc:${C[i]}">case ${c}</span>`).join('')+`<span class="tl cs" id="k5" style="--tc:#64748b">default</span>`};draw();
+ let tok=0;$('ago').onclick=async()=>{const t=++tok,n=num('a1',-99,99,3);draw();$('abig').textContent='';
+ for(let i=0;i<6;i++){await sleep(RM?0:700);if(t!==tok||!$('k'+i))return;const e=$('k'+i);document.querySelectorAll('#acs .tl').forEach(x=>x.classList.remove('look'));e.classList.add('look');
+  const ok=i===5||n===i+1;fin(i<5?`$num == ${i+1} ? ${ok?'<b>ஆம் ✔</b>':'இல்லை ✘'}`:'எந்த case உம் பொருந்தவில்லை → default');
+  if(ok){await sleep(RM?0:600);if(t!==tok||!$('k'+i))return;e.classList.add('hit');fin(`echo → <b>${i<5?W[i]:'Number is not between 1 to 5.'}</b>, பிறகு break;`);return}e.classList.add('used')}}};
+ANIM.p8=el=>{el.innerHTML=ctl(`<label>கடைசி எண் = <input id="a1" type="number" min="1" max="20" value="10"></label><button class="ab" id="ago">▶ START</button>`)+tbl(['$number','$number <= n','echo'])+`<div class="tiles" id="ats"></div><div class="big" id="abig"></div>`;
+ let tok=0;$('ago').onclick=async()=>{const t=++tok,n=num('a1',1,20,10);$('atb').innerHTML='';$('ats').innerHTML='';$('abig').textContent='';
+ for(let x=1;;x++){await sleep(RM?0:600);if(t!==tok||!$('atb'))return;const ok=x<=n;row([x,`${x} <= ${n} → ${ok?'True':'<b>False</b>'}`,ok?`<b>${x}</b>`:'மடக்கு முடிகிறது']);if(!ok)break;
+  $('ats').insertAdjacentHTML('beforeend',`<span class="tl nw" style="--tc:${C[(x-1)%C.length]}">${x}</span>`)}
+ fin(`1 முதல் ${n} வரை <b>${n}</b> எண்கள் அச்சிடப்பட்டன.`)}};
+ANIM.p9=el=>{el.innerHTML=ctl(`<label>கடைசி எண் = <input id="a1" type="number" min="1" max="15" value="10"></label><button class="ab" id="ago">▶ START</button>`)+tbl(['$i','$sum += $i','$product *= $i'])+`<div class="big" id="abig"></div>`;
+ let tok=0;$('ago').onclick=async()=>{const t=++tok,n=num('a1',1,15,10);$('atb').innerHTML='';$('abig').textContent='';let s=0,p=1;row(['–','$sum = 0','$product = 1'],'');
+ for(let i=1;i<=n;i++){await sleep(RM?0:600);if(t!==tok||!$('atb'))return;const os=s,op=p;s+=i;p*=i;row([i,`${os} + ${i} = <b>${s}</b>`,`${op} × ${i} = <b>${p}</b>`])}
+ await sleep(RM?0:400);if(t!==tok)return;fin(`Sum = <b>${s}</b><br>Product = <b>${p}</b>`)}};
+ANIM.p10=el=>{el.innerHTML=ctl(`<label>$names = <input id="a1" value="Ram, Ravi, Kumar" style="width:14em"></label><button class="ab" id="ago">▶ START</button>`)+`<div class="tiles big2" id="anm"></div><div class="tiles sm" id="alt"></div>`+tbl(['$name','strlen($name)'])+`<div class="big" id="abig"></div>`;
+ let tok=0;$('ago').onclick=async()=>{const t=++tok,L=($('a1').value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
+ $('anm').innerHTML=L.map((x,i)=>`<span class="tl" id="n${i}" style="--tc:${C[i%C.length]}">${esc(x)}</span>`).join('');$('atb').innerHTML='';$('alt').innerHTML='';$('abig').textContent='';
+ for(let i=0;i<L.length;i++){await sleep(RM?0:600);if(t!==tok||!$('n'+i))return;document.querySelectorAll('#anm .tl').forEach(x=>x.classList.remove('look'));$('n'+i).classList.add('look');fin(`$name = '${esc(L[i])}'`);$('alt').innerHTML='';
+  for(let j=0;j<L[i].length;j++){await sleep(RM?0:180);if(t!==tok||!$('alt'))return;$('alt').insertAdjacentHTML('beforeend',`<span class="tl u nw">${esc(L[i][j])}<sub>${j+1}</sub></span>`)}
+  row([esc(L[i]),`<b>${L[i].length}</b>`]);$('n'+i).classList.add('used')}
+ await sleep(RM?0:400);if(t!==tok)return;document.querySelectorAll('#anm .tl').forEach(x=>x.classList.remove('look'));fin(`count($names) = <b>${L.length}</b>`)}};
+const app=document.getElementById('app'),sv={};
+const pv=p=>sv[p.id]||(sv[p.id]=Object.fromEntries(p.in.map(i=>[i[0],i[2]])));
+function conf(){const cs=['#f59e0b','#ec4899','#22c55e','#3b82f6','#a855f7'];for(let i=0;i<22;i++){const d=document.createElement('i');d.className='cf';d.style.background=cs[i%5];d.style.setProperty('--x',(Math.random()*500-250)+'px');d.style.setProperty('--y',(Math.random()*-300-40)+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}}
+function home(){
+app.innerHTML=`<div class="hero"><div class="htx"><h1>+2 கணினி பயன்பாடுகள்</h1><p>செய்முறைப் பயிற்சிகள்</p></div></div>
+<div class="info">
+<section class="gi" style="--c:#0891b2"><h3 class="s">📋 பொதுக் குறிப்புகள்</h3><ol class="st">
+<li style="--sc:#0891b2">பேஜ்மேக்கரிலிருந்து நான்கு பயிற்சிகளும், PHP யிலிருந்து ஆறு பயிற்சிகளும் செய்முறை வகுப்புகளில் பயிற்சி செய்ய வேண்டும்.</li>
+<li style="--sc:#7c3aed">செய்முறைத் தேர்வில், உள் தேர்வுகளுடன் (internal choice) இரண்டு வினாக்கள் கொண்ட வினாத்தாள் வழங்கப்படும்.</li>
+<li style="--sc:#db2777">கொடுக்கப்படும் உள் தேர்வுகளில், ஏதேனும் ஒரு வினாவைத் தேர்ந்தெடுத்து விடையளிக்க வேண்டும்.</li></ol></section>
+<section class="mk" style="--c:#16a34a"><h3 class="s">🏅 மதிப்பெண் பகிர்வு<small>அதிகபட்சம் 20</small></h3>
+<div class="mrow"><span>அகத்தேர்வு – செய்முறைப் பதிவேடு</span><b>5</b><i style="--w:25%;--bc:#f59e0b"></i></div>
+<div class="mrow"><span>புறத்தேர்வு – நிரல் / செய்முறை எழுதுதல்</span><b>10</b><i style="--w:50%;--bc:#7c3aed"></i></div>
+<div class="mrow"><span>புறத்தேர்வு – இயக்கம் (வெளியீடு)</span><b>5</b><i style="--w:25%;--bc:#db2777"></i></div>
+<div class="mtot">மொத்தம் <b>20</b> மதிப்பெண்கள்</div></section></div>
+<div id="grid" style="margin-top:18px"></div>`;
+const g=document.getElementById('grid'),q={value:''};
+const draw=()=>{const k=q.value.trim().toLowerCase();const r=P.map((p,i)=>[p,i]).filter(([p])=>!k||(p.t+p.aim+p.f+p.id+' '+p.id.slice(1)+' செய்முறை practical').toLowerCase().includes(k));
+g.innerHTML=r.map(([p,i])=>`<a class="lc" style="--c:${C[i]}" href="#${p.id}"><b>${String(i+1).padStart(2,'0')}</b><h3>${p.t}</h3><code>${p.f}</code><em class="tt" style="font-style:normal">✏️ Try it</em><span>RUN ▶</span></a>`).join('')||'<div class="empty">பொருத்தமான செய்முறை இல்லை. வேறு சொல்லில் தேடுக.</div>'};
+draw()}
+/* ===== Try it: edit the whole PHP program and run it (offline, MiniPHP) ===== */
+const has=(o,s)=>o.includes(s);
+const CH={
+p5:[['$num1 = 20; $num2 = 3; என மாற்றி இயக்குக.','கூட்டுத்தொகை 23 வர வேண்டும்.',(o,c)=>has(o,'The sum of 20 and 3 is: 23')],
+ ['ஒவ்வொரு echo வரியின் இறுதியிலும் <code>&lt;br&gt;</code> சேர்த்து, விடைகளைத் தனித்தனி வரிகளாக்குக.','எ.கா. echo "The sum ... $sum&lt;br&gt;";',(o,c)=>(o.match(/<br/gi)||[]).length>=4],
+ ['$num2 = 0; என மாற்றினால் என்ன பிழை வருகிறது?','பூஜ்ஜியத்தால் வகுக்க முடியாது!',(o,c)=>has(o,'DivisionByZero')]],
+p6:[['"The number is less than 5." என்ற வெளியீடு வருமாறு $num மதிப்பை மாற்றுக.','5 ஐ விடச் சிறிய எண்.',(o,c)=>has(o,'less than 5')],
+ ['"The number is equal to 5." என்ற வெளியீட்டைப் பெறுக.','',(o,c)=>has(o,'equal to 5')]],
+p7:[['$num = 9; ஆக்கி default பகுதி இயங்குவதைப் பாருங்கள்.','',(o,c)=>has(o,'not between')],
+ ['<code>case 6:</code> சேர்த்து "Six" என அச்சிடுக; $num = 6; ஆக்குக.','case 6: echo "Six"; break;',(o,c)=>/case\s*6\s*:/.test(c)&&has(o,'Six')]],
+p8:[['1 முதல் 20 வரை அச்சிடுக.','while ($number &lt;= 20)',(o,c)=>has(o,'20 <br>')&&!has(o,'21 <br>')],
+ ['இரட்டைப்படை எண்களை மட்டும் (2, 4, 6, 8, 10) அச்சிடுக.','$number = 2; … $number += 2;',(o,c)=>/^\s*2 <br>\s*4 <br>/.test(o)&&!has(o,'3 <br>')]],
+p9:[['1 முதல் 5 வரை – பெருக்கற்பலன் 120 வருமாறு மாற்றுக.','$i &lt;= 5',(o,c)=>/product[^<]*: 120\b/.test(o)],
+ ['1 முதல் 100 வரை கூட்டுத்தொகை காண்க (5050).','பெருக்கற்பலன் வரியை நீக்கிவிடலாம்.',(o,c)=>has(o,'5050')]],
+p10:[['அணியில் உங்கள் பெயரைச் சேர்த்து, மொத்தம் 6 பெயர்கள் ஆக்குக.','array(\'Ram\', …, \'உங்கள் பெயர்\')',(o,c)=>has(o,'Total number of names: 6')],
+ ['பெயர்களை ஆங்கிலப் பெரிய எழுத்தில் அச்சிடுக.','strtoupper($name)',(o,c)=>/strtoupper\s*\(/.test(c)&&has(o,'RAM')]]};
+const HINT=[[/Parse error/,'🔎 இலக்கணப் பிழை: வரியின் இறுதியில் அரைப்புள்ளி ( ; ), மேற்கோள் குறி ( " ), அடைப்புக்குறி ( { } ) விடுபட்டுள்ளதா எனப் பாருங்கள்.'],
+ [/Undefined variable/,'🔎 மாறியின் பெயர் சரியாக உள்ளதா? $ குறியுடன், அதே எழுத்துகளில் (பெரிய/சிறிய) இருக்க வேண்டும்.'],
+ [/DivisionByZero|Division by zero/,'🔎 பூஜ்ஜியத்தால் (0) வகுக்க முடியாது. வகுக்கும் எண்ணை மாற்றுங்கள்.'],
+ [/infinite loop|Maximum execution/,'🔎 மடக்கு முடிவில்லாமல் இயங்குகிறது. நிபந்தனை / $i++ ஐச் சரிபாருங்கள்.'],
+ [/undefined function/,'🔎 செயற்கூறின் பெயர் தவறாக உள்ளது. எழுத்துப்பிழை உள்ளதா எனப் பாருங்கள்.']];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function tryHTML(p){const ch=CH[p.id]||[];return `<section class="try"><div class="tbar2">✏️ நீங்களே முயன்று பாருங்கள் (Try it yourself) – ${'நிரலை'} மாற்றி ▶ RUN அழுத்தவும்</div>
+<div class="ed"><div class="gut" id="gut">1</div><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="PHP நிரல்"></textarea></div>
+<div class="tbtn"><button class="go" id="trun">▶ RUN</button><button class="rs" id="trst">↺ RESTORE</button><button class="cy" id="tcp">📋 COPY</button><small>Ctrl + Enter = RUN</small></div>
+<div class="bw"><div class="bar"><i>http://localhost/${p.f}</i></div><div id="tout"><div class="ph">▶ RUN அழுத்துக…</div></div></div>
+<div class="tip" id="ttip"></div>
+${ch.length?`<div class="chal"><h4>🏆 சவால்கள் – முயன்று பாருங்கள்!</h4>${ch.map((c,j)=>`<div class="ch" id="ch${j}"><span class="m">⭐</span><span><span class="q">${c[0]}</span>${c[1]?`<span class="h">💡 ${c[1]}</span>`:''}</span></div>`).join('')}</div>`:''}</section>`}
+function tryInit(p,base){const ta=document.getElementById('ta'),g=document.getElementById('gut'),key='php-prac-'+p.id,dk='php-prac-done-'+p.id;
+const done=new Set(JSON.parse(store.get(dk)||'[]'));const mark=()=>(CH[p.id]||[]).forEach((c,j)=>{const e=document.getElementById('ch'+j);if(e){e.classList.toggle('done',done.has(j));e.querySelector('.m').textContent=done.has(j)?'✅':'⭐'}});mark();
+const gut=()=>{g.textContent=Array.from({length:ta.value.split('\n').length},(_,i)=>i+1).join('\n');g.scrollTop=ta.scrollTop};
+ta.value=store.get(key)||base();gut();
+ta.oninput=()=>{gut();store.set(key,ta.value)};ta.onscroll=()=>{g.scrollTop=ta.scrollTop};
+ta.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart;ta.value=ta.value.slice(0,a)+'    '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=a+4;ta.oninput()}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
+const run=()=>{const code=ta.value,o=document.getElementById('tout'),tip=document.getElementById('ttip');let r;try{r=MiniPHP.run(code,{file:p.f})}catch(x){r={out:'<b>Fatal error</b>: '+esc(String(x&&x.message||x)),ok:false}}
+ const html=r.out.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'').replace(/<(iframe|object|embed|link|meta|style)[^>]*>/gi,'');
+ o.innerHTML=html.trim()?html:'<div class="ph">(வெளியீடு இல்லை – echo வரிகள் உள்ளனவா?)</div>';
+ o.querySelectorAll('b').forEach(b=>{if(/^(Warning|Parse error|Fatal error|Notice|Deprecated)$/.test(b.textContent))b.style.color='#dc2626'});
+ const h=HINT.find(x=>x[0].test(r.out));tip.textContent=h?h[1]:'';tip.classList.toggle('on',!!h);
+ let nw=0;(CH[p.id]||[]).forEach((c,j)=>{let ok=false;try{ok=c[2](r.out,code)}catch(e){}if(ok&&!done.has(j)){done.add(j);nw++}});
+ store.set(dk,JSON.stringify([...done]));mark();
+ if(nw){conf();toast(done.size===(CH[p.id]||[]).length?'🎉 அனைத்துச் சவால்களும் முடிந்தன! அருமை!':'⭐ சவால் முடிந்தது! அருமை!')}else toast(r.ok?'✅ நிரல் இயங்கியது':'⚠️ பிழை – வெளியீட்டைப் பார்க்கவும்');
+ o.scrollIntoView({behavior:'smooth',block:'nearest'})};
+document.getElementById('trun').onclick=run;
+document.getElementById('trst').onclick=()=>{ta.value=base();store.set(key,null);gut();document.getElementById('tout').innerHTML='<div class="ph">▶ RUN அழுத்துக…</div>';document.getElementById('ttip').classList.remove('on');toast('↺ மூல நிரல் மீட்டமைக்கப்பட்டது')};
+document.getElementById('tcp').onclick=()=>{const s=ta.value;(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('📋 COPYக்கப்பட்டது')).catch(()=>{ta.select();try{document.execCommand('copy');toast('📋 COPYக்கப்பட்டது')}catch(e){}})};
+}
+function prog(p){
+const i=P.indexOf(p),v=pv(p),pr=P[i-1],nx=P[i+1];
+app.innerHTML=`<div class="top" style="--c:${C[i]}"><h2>${String(i+1).padStart(2,'0')} : ${p.t}</h2><code>${p.f}</code></div>
+<div style="--c:${C[i]}"><section class="aim"><h3 class="s">🎯 நோக்கம்<small>Aim</small></h3><p>${p.aim}</p></section>
+${ALG[p.id]?`<section><h3 class="s">🪜 வழிமுறை<small>Algorithm</small></h3><ol class="st">${ALG[p.id].map((s,j)=>`<li style="--sc:${C[(i+j)%C.length]}">${s}</li>`).join('')}</ol></section>`:''}
+<section><h3 class="s">🛠️ செய்முறை<small>Procedure</small></h3><ol class="st">${['தொடங்குதல்.',...(p.steps||STEPS(p.f)),'நிறுத்துதல்.'].map((s,j)=>`<li style="--sc:${C[(i+j)%C.length]}">${s}</li>`).join('')}</ol></section>
+<section class="an"><h3 class="s">🎬 அனிமேஷன்<small>படிப்படியாகப் பாருங்கள்</small></h3><div id="anim"></div></section>
+<section><h3 class="s">${p.pm?'🎨 வடிவமைப்பு<small>மதிப்புகளை மாற்றினால் வெளியீடு உடனே மாறும் – Try it!</small>':'💻 நிரல்<small>மதிப்புகளை மாற்றி இயக்கு அழுத்துக</small>'}</h3><div class="in">${p.in.map(x=>`<label>${x[1]}<input data-k="${x[0]}" value="${x[2]}" ${x[3]?'':'type="number"'}></label>`).join('')}</div><pre id="code"></pre><button class="run" id="run">▶ RUN</button></section>
+<section><h3 class="s">🖥️ வெளியீடு<small>Output</small></h3><div class="bw"><div class="bar"><i>${p.pm?(p.bar||'Adobe PageMaker 7.0 – [happiness]'):'http://localhost/'+p.f}</i></div><div id="out"><div class="ph">▶ RUN பொத்தானை அழுத்துக…</div></div></div></section>
+${p.pm?'':tryHTML(p)}
+<section class="res" id="res"><h3 class="s">🏁 முடிவு<small>Result</small></h3><p><span class="ok">✅</span>எதிர்பார்க்கப்பட்ட முடிவு கிடைத்தது.</p></section>
+<div class="nav">${pr?`<a href="#${pr.id}">◀ ${String(P.indexOf(pr)+1).padStart(2,'0')}</a>`:'<span></span>'}${nx?`<a href="#${nx.id}">${String(P.indexOf(nx)+1).padStart(2,'0')} ▶</a>`:'<span></span>'}</div></div>`;
+const conv=()=>{const o={};p.in.forEach(x=>{const e=app.querySelector(`[data-k=${x[0]}]`).value;o[x[0]]=x[3]?e.split(',').map(s=>s.trim()).filter(Boolean):(parseInt(e,10)||0)});return o};
+const upd=()=>{document.getElementById('code').innerHTML=hl(p.code(conv()))};
+const live=()=>{const o=document.getElementById('out');if(p.pm&&!o.querySelector('.ph'))o.innerHTML=p.pm(conv())};
+app.querySelectorAll('.in input').forEach(e=>e.oninput=()=>{Object.assign(v,conv());upd();live();const ta=document.getElementById('ta');if(ta&&!store.get('php-prac-'+p.id)){ta.value=p.code(conv());document.getElementById('gut').textContent=ta.value.split('\n').map((_,i)=>i+1).join('\n')}});upd();
+if(!p.pm)tryInit(p,()=>p.code(conv()));if(ANIM[p.id])ANIM[p.id](document.getElementById('anim'),p);
+document.getElementById('run').onclick=()=>{const o=p.run(conv()),out=document.getElementById('out'),r=document.getElementById('res');
+out.innerHTML=p.pm?p.pm(conv()):(p.box?'<span class="box">':'')+o.map((l,j)=>`<div style="animation-delay:${j*.12}s" class="${l[0]=='!'?'err':''}">${esc(l.replace(/^!/,''))}</div>`).join('')+(p.box?'</span>':'');
+r.classList.remove('go');void r.offsetWidth;r.classList.add('go');conf();out.scrollIntoView({behavior:'smooth',block:'center'})}}
+const LS=document.getElementById('ls');LS.insertAdjacentHTML('beforeend','<a href="#home" aria-label="முகப்பு" class="hbtn hic-only"><span class="hico2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 11.4h2.8V20h5v-5.2h3.2V20h5v-8.6h2.8L18 9.2V4.6h-2.4v2.5z" fill="#fff"/><rect x="10.4" y="14.8" width="3.2" height="5.2" rx=".6" fill="#7dd3fc"/></svg></span></a>'+P.map((p,i)=>`<a href="#${p.id}">${i+1}</a>`).join(''));
+{const fn=document.querySelector('.footer-name');if(fn){const im=document.createElement('img');im.className='fph';im.src=PHOTO;im.alt='';fn.prepend(im)}}
+function route(){const h=location.hash.slice(1),p=P.find(x=>x.id===h);p?prog(p):home();scrollTo(0,0);
+LS.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')==='#'+(p?p.id:'home');a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'center'})})}
+addEventListener('hashchange',route);route();
+/* banner: keep each line on one line */
+const fitHero=()=>document.querySelectorAll(".hero h1,.hero p").forEach(e=>{e.style.fontSize="";let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>11){f-=.5;e.style.fontSize=f+"px"}});
+new MutationObserver(fitHero).observe(document.getElementById("app"),{childList:true});addEventListener("resize",fitHero);if(document.fonts)document.fonts.ready.then(fitHero);fitHero();
+
+
+</script>
+<button id="b2top" title="மேலே / Top" aria-label="Back to top">⬆</button><style>#b2top{position:fixed;left:14px;bottom:16px;z-index:2147483000;width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;font-size:22px;line-height:48px;padding:0;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;box-shadow:0 6px 16px #0004;opacity:0;pointer-events:none;transition:opacity .3s}#b2top.on{opacity:1;pointer-events:auto}@media print{#b2top{display:none}}</style><script>(function(){var b=document.getElementById('b2top'),last=null;function sc(){var v=window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;if(last&&last.nodeType===1&&last.scrollTop>v)v=last.scrollTop;return v}function cover(){var x=document.getElementById('xlv');return x&&getComputedStyle(x).display!=='none'}function upd(){b.classList.toggle('on',sc()>400&&!cover())}document.addEventListener('scroll',function(e){last=e.target;upd()},true);window.addEventListener('scroll',upd,{passive:true});setInterval(upd,700);b.onclick=function(){var els=[document.scrollingElement||document.documentElement,document.body];if(last&&last.nodeType===1)els.push(last);try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){window.scrollTo(0,0)}els.forEach(function(el){try{el.scrollTo({top:0,behavior:'smooth'})}catch(x){el.scrollTop=0}});setTimeout(function(){if(sc()>5){try{window.scrollTo({top:0,behavior:'instant'})}catch(x){window.scrollTo(0,0)}els.forEach(function(el){try{el.scrollTo({top:0,behavior:'instant'})}catch(x){el.scrollTop=0}})}upd()},900)}})();</script></body>
+</html>
