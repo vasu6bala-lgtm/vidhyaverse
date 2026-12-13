@@ -1,10 +1,15 @@
-/* Offline cache for 12 CS • CA. Change VERSION when the site is updated. */
-const VERSION = 'vidhyaverse-2026-12-08c';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './preview.jpg'];
-const MODS = ["./m/12CA_BOOKBACK_QA_EM.html", "./m/12CA_BookBack_QA.html", "./m/12CA_INTERACTIVE_LESSONS.html", "./m/12CA_INTERACTIVE_LESSONS_EM.html", "./m/12CA_NOTES_OF_LESSON_EM.html", "./m/12CA_Notes_of_Lesson.html", "./m/12CA_PHP_PRACTICALS.html", "./m/12CA_PHP_PROGRAM.html", "./m/12CA_PHP_PROGRAM_EM.html", "./m/12CA_PRACTICALS_EM.html", "./m/12CS_BOOKBACK_QA_EM.html", "./m/12CS_BookBack_QA.html", "./m/12CS_INTERACTIVE_LESSONS.html", "./m/12CS_INTERACTIVE_LESSONS_EM.html", "./m/12CS_NOTES_OF_LESSON_EM.html", "./m/12CS_Notes_of_Lesson.html", "./m/12CS_PRACTICALS.html", "./m/12CS_PRACTICALS_EM.html", "./m/12CS_PYTHON_PROGRAM.html", "./m/12CS_PYTHON_PROGRAM_EM.html"];
+/* Offline cache for Vidhyaverse. Change VERSION when the site is updated. */
+const VERSION = 'vidhyaverse-2026-12-13e';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './preview.jpg', './logo-v.png'];
+const PAGES = ['./11CS_TAMIL_MEDIUM.html', './11CS_ENGLISH_MEDIUM.html', './11CA_TAMIL_MEDIUM.html', './11CA_ENGLISH_MEDIUM.html', './12CS_TAMIL_MEDIUM.html', './12CS_ENGLISH_MEDIUM.html', './12CA_TAMIL_MEDIUM.html', './12CA_ENGLISH_MEDIUM.html'];
+
+/* Save a fresh copy of a file. The ?v= part makes sure the browser does not hand back an old copy. */
+const save = (c, u) => fetch(u + '?v=' + VERSION).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); });
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE).then(() => c.addAll(MODS).catch(() => {}))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then(c => Promise.all(CORE.map(u => save(c, u))).then(() => Promise.all(PAGES.map(u => save(c, u).catch(() => {})))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -13,14 +18,19 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-/* Stale-while-revalidate: show the saved copy at once, fetch a fresh copy in the background. */
+/* Each page is saved under its own address (the home page under './').
+   Stale-while-revalidate: show the saved copy at once, fetch a fresh copy in the background. */
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
   const isPage = req.mode === 'navigate';
+  let key = req;
+  if (isPage) {
+    const u = new URL(req.url); u.search = ''; u.hash = '';
+    key = /\/(index\.html)?$/.test(u.pathname) ? new URL('./', self.registration.scope).href : u.href;
+  }
   e.respondWith(caches.open(VERSION).then(async cache => {
-    const key = isPage ? './' : req;
-    const saved = await cache.match(key, {ignoreSearch: isPage});
+    const saved = await cache.match(key, {ignoreSearch: true});
     const fresh = fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
       return res;
