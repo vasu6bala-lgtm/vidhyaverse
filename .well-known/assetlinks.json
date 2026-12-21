@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.vidhyaverse.app",
+      "sha256_cert_fingerprints": [
+        "ED:7E:13:B2:69:A4:46:34:B0:9B:BB:0F:BE:9A:BC:3F:E2:E4:84:F2:48:C0:9D:8F:84:CD:23:C7:A5:A5:A4:8B"
+      ]
+    }
+  }
+]
