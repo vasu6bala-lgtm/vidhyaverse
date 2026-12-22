@@ -1,7 +1,7 @@
 /* Offline cache for Vidhyaverse. Change VERSION when the site is updated. */
-const VERSION = 'vidhyaverse-2026-12-22-kp36';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './preview.jpg', './logo-v.png'];
-const PAGES = ['./11CS_TAMIL_MEDIUM.html', './11CS_ENGLISH_MEDIUM.html', './11CA_TAMIL_MEDIUM.html', './11CA_ENGLISH_MEDIUM.html', './12CS_TAMIL_MEDIUM.html', './12CS_ENGLISH_MEDIUM.html', './12CA_TAMIL_MEDIUM.html', './12CA_ENGLISH_MEDIUM.html', './VIDHYAVERSE_11_12_QUIZ.html', './QUESTION_PAPER_GENERATOR.html', './daily-questions.json', './daily-questions.js', './CAREER_GUIDANCE.html', './QUICK_REVISION_CARDS.html',];
+const VERSION = 'vidhyaverse-web-2026-12-22-w2';
+const CORE = ['./', './index.html'];
+const PAGES = ['./manifest.webmanifest', './preview.jpg', './logo-v.png', './11CS_TAMIL_MEDIUM.html', './11CS_ENGLISH_MEDIUM.html', './11CA_TAMIL_MEDIUM.html', './11CA_ENGLISH_MEDIUM.html', './12CS_TAMIL_MEDIUM.html', './12CS_ENGLISH_MEDIUM.html', './12CA_TAMIL_MEDIUM.html', './12CA_ENGLISH_MEDIUM.html', './VIDHYAVERSE_11_12_QUIZ.html', './QUESTION_PAPER_GENERATOR.html', './daily-questions.json', './daily-questions.js', './CAREER_GUIDANCE.html', './QUICK_REVISION_CARDS.html',];
 
 /* Save a fresh copy of a file. The ?v= part makes sure the browser does not hand back an old copy. */
 const save = (c, u) => fetch(u + '?v=' + VERSION).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); });
@@ -19,10 +19,13 @@ self.addEventListener('activate', e => {
 });
 
 /* Each page is saved under its own address (the home page under './').
-   Stale-while-revalidate: show the saved copy at once, fetch a fresh copy in the background. */
+   Network-first: with internet, always show the newest file from the server (checked with no-cache,
+   so a new upload shows on the next opening). If there is no internet, or the server takes more
+   than 4 seconds, show the saved copy. Files from other sites (fonts) use the saved copy first. */
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
+  const same = new URL(req.url).origin === self.location.origin;
   const isPage = req.mode === 'navigate';
   let key = req;
   if (isPage) {
@@ -31,12 +34,16 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(caches.open(VERSION).then(async cache => {
     const saved = await cache.match(key, {ignoreSearch: true});
-    const fresh = fetch(req).then(res => {
+    const fresh = fetch(same ? new Request(req, {cache: 'no-cache'}) : req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
       return res;
     }).catch(() => null);
-    if (saved) { e.waitUntil(fresh); return saved; }
-    const res = await fresh;
-    return res || new Response('Offline', {status: 503, headers: {'Content-Type': 'text/plain'}});
+    if (!same && saved) { e.waitUntil(fresh); return saved; }
+    if (!saved) { const r = await fresh; return r || new Response('Offline', {status: 503, headers: {'Content-Type': 'text/plain'}}); }
+    const timer = new Promise(r => setTimeout(() => r(null), 4000));
+    const r = await Promise.race([fresh, timer]);
+    if (r && (r.ok || r.type === 'opaque')) return r;
+    e.waitUntil(fresh);
+    return saved;
   }));
 });
