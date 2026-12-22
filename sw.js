@@ -1,7 +1,7 @@
 /* Offline cache for Vidhyaverse. Change VERSION when the site is updated. */
-const VERSION = 'vidhyaverse-2026-12-13f';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './preview.jpg', './logo-v.png'];
-const PAGES = ['./11CS_TAMIL_MEDIUM.html', './11CS_ENGLISH_MEDIUM.html', './11CA_TAMIL_MEDIUM.html', './11CA_ENGLISH_MEDIUM.html', './12CS_TAMIL_MEDIUM.html', './12CS_ENGLISH_MEDIUM.html', './12CA_TAMIL_MEDIUM.html', './12CA_ENGLISH_MEDIUM.html'];
+const VERSION = 'vidhyaverse-2026-12-22-kp36';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './preview.jpg', './logo-v.png'];
+const PAGES = ['./11CS_TAMIL_MEDIUM.html', './11CS_ENGLISH_MEDIUM.html', './11CA_TAMIL_MEDIUM.html', './11CA_ENGLISH_MEDIUM.html', './12CS_TAMIL_MEDIUM.html', './12CS_ENGLISH_MEDIUM.html', './12CA_TAMIL_MEDIUM.html', './12CA_ENGLISH_MEDIUM.html', './VIDHYAVERSE_11_12_QUIZ.html', './QUESTION_PAPER_GENERATOR.html', './daily-questions.json', './daily-questions.js', './CAREER_GUIDANCE.html', './QUICK_REVISION_CARDS.html',];
 
 /* Save a fresh copy of a file. The ?v= part makes sure the browser does not hand back an old copy. */
 const save = (c, u) => fetch(u + '?v=' + VERSION).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); });
@@ -18,30 +18,18 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-/* Pages (HTML): network first, so a new upload on GitHub shows at once.
-   If there is no internet, the saved copy is shown.
-   Other files (pictures, videos): saved copy first, fresh copy fetched in the background. */
+/* Each page is saved under its own address (the home page under './').
+   Stale-while-revalidate: show the saved copy at once, fetch a fresh copy in the background. */
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
-  const u = new URL(req.url);
-  const isPage = req.mode === 'navigate' || /\.html$/.test(u.pathname) || /\/$/.test(u.pathname);
+  const isPage = req.mode === 'navigate';
   let key = req;
   if (isPage) {
-    u.search = ''; u.hash = '';
+    const u = new URL(req.url); u.search = ''; u.hash = '';
     key = /\/(index\.html)?$/.test(u.pathname) ? new URL('./', self.registration.scope).href : u.href;
   }
   e.respondWith(caches.open(VERSION).then(async cache => {
-    if (isPage) {
-      try {
-        const res = await fetch(req, {cache: 'no-cache'});
-        if (res && res.ok) cache.put(key, res.clone());
-        return res;
-      } catch (err) {
-        const saved = await cache.match(key, {ignoreSearch: true});
-        return saved || new Response('Offline', {status: 503, headers: {'Content-Type': 'text/plain'}});
-      }
-    }
     const saved = await cache.match(key, {ignoreSearch: true});
     const fresh = fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
