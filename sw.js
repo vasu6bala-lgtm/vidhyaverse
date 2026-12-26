@@ -1,5 +1,5 @@
 /* Offline cache for Vidhyaverse. Change VERSION when the site is updated. */
-const VERSION = 'vidhyaverse-web-2026-12-26-w26';
+const VERSION = 'vidhyaverse-web-2026-12-26-w27-qbpub';
 const CORE = ['./', './index.html'];
 const PAGES = ['./manifest.webmanifest', './preview.jpg', './logo-v.png', './11CS_TAMIL_MEDIUM.html', './11CS_ENGLISH_MEDIUM.html', './11CA_TAMIL_MEDIUM.html', './11CA_ENGLISH_MEDIUM.html', './12CS_TAMIL_MEDIUM.html', './12CS_ENGLISH_MEDIUM.html', './12CA_TAMIL_MEDIUM.html', './12CA_ENGLISH_MEDIUM.html', './QUESTION_PAPER_GENERATOR.html', './daily-questions.json', './daily-questions.js', './CAREER_GUIDANCE.html', './QUICK_REVISION_CARDS.html', './CODE_EDITOR.html',];
 
