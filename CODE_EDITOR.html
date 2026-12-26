@@ -147,8 +147,12 @@ main{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavi
 #vvop.on{display:flex}#vvop span{flex:1;min-width:0}#vvop button{flex:none;border:0;border-radius:99px;background:#ffedd5;color:#9a3412;font:600 12.5px Poppins,'Noto Sans Tamil',sans-serif;padding:7px 12px;min-height:34px;cursor:pointer}
 @media(min-width:900px){#vvop{width:calc(100% - 20px);max-width:1080px;margin:8px auto 0}body.vvin .ed{height:calc(62vh - 150px)}}.out pre img{display:block;max-width:100%;margin:4px 0}.out pre .ui{color:#1d4ed8;font-weight:700}.out pre .er{color:#b91c1c}.out pre .fh{color:#0e7490;font-weight:700}
 @media print{#vvop{display:none!important}}
-.pgb{flex:none;display:flex;align-items:center;gap:6px;background:#fff;color:#c2410c;border:0;border-radius:999px;font:600 13.5px Poppins,'Noto Sans Tamil',sans-serif;padding:8px 14px;margin-right:6px;min-height:38px;cursor:pointer;box-shadow:0 2px 6px rgba(124,45,18,.25)}
-.pgb:active{background:#ffedd5}
+.tabr .tabs button.on{box-shadow:none}
+.tabr{display:flex;align-items:center;flex-shrink:0;padding:10px 10px 4px}.tabr .tabs{flex:0 1 auto;min-width:0;padding:0}
+.pgb{flex:none;position:relative;background:#ffedd5;color:#9a3412;border:1.5px solid #ea580c;border-radius:10px;font:600 13.5px Poppins,'Noto Sans Tamil',sans-serif;padding:7px 13px;margin-left:17px;cursor:pointer;white-space:nowrap}
+.pgb::before{content:'';position:absolute;left:-10px;top:5px;bottom:5px;width:1.5px;background:#fdba74}
+@media(max-width:560px){.pgb{padding:7px 10px;margin-left:13px}.pgb::before{left:-8px}}
+.pgb:active{background:#fed7aa}
 .keys{display:none;gap:5px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;align-items:center}.keys::-webkit-scrollbar{display:none}
 .keys button{flex:1 0 auto;min-width:36px;height:38px;border:1.5px solid #fdba74;border-radius:9px;background:#fff;color:#7c2d12;font:600 16px ui-monospace,Menlo,Consolas,monospace;padding:0 8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .keys button:active{background:#ffedd5}.keys .kt{font:600 13px Poppins,sans-serif}
@@ -156,7 +160,7 @@ main{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavi
 @media screen and (max-width:899px),screen and (pointer:coarse){.keys{display:flex}}
 .win.min .keys{display:none}
 body.kb{position:fixed;left:0;right:0;top:var(--vt,0);height:var(--vh,100%)!important;width:100%}
-body.kb .tabs,body.kb .hint,body.kb #vvop,body.kb .btns,body.kb .inp,body.kb .lab.l2,body.kb .out,body.kb .db{display:none!important}
+body.kb .tabr,body.kb .hint,body.kb #vvop,body.kb .btns,body.kb .inp,body.kb .lab.l2,body.kb .out,body.kb .db{display:none!important}
 body.kb main{padding-top:8px;padding-bottom:6px}body.kb .win{flex:1 1 0;min-height:0}body.kb .win .ed{flex:1 1 0;min-height:60px;height:auto}
 body.kb .win.max{top:var(--vt,0);bottom:auto;height:var(--vh,100%);padding:6px 8px}
 body.kb .keys .kr{display:block}
@@ -182,7 +186,7 @@ body.kb .keys .kr{display:block}
 @media(hover:hover){.pp button:hover,.pl:not(.on):hover{background:#fff3e4}}
 @media(min-width:760px){.pp{display:grid;grid-template-columns:1fr 1fr}}
 .pl:focus-visible,.pp button:focus-visible,.pgt button:focus-visible,.keys button:focus-visible,.pgb:focus-visible,.ehg:focus-visible{outline:3px solid #2563eb;outline-offset:-2px}
-@media print{.keys,.eh{display:none!important}}
+@media print{.tabr,.keys,.eh{display:none!important}}
 @media screen and (max-width:899px){#vvop{padding:4px 5px 4px 12px;margin-top:6px}#vvop span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.er .keys{display:none}body.er .win .ed{flex-basis:120px;min-height:120px}body.er .out{flex:0 0 auto;max-height:46vh;min-height:190px}}
 .hlang{display:flex;gap:6px}.hlang button{border:1.5px solid #fdba74;background:#fff;color:#c2410c;border-radius:999px;font:600 13.5px Poppins,'Noto Sans Tamil',sans-serif;padding:7px 18px;min-height:38px;cursor:pointer}.hlang button.on{background:#ea580c;border-color:#ea580c;color:#fff}.hlang~.card p+p{margin-top:7px}
@@ -192,9 +196,8 @@ body.er .keys{display:none}body.er .win .ed{flex-basis:120px;min-height:120px}bo
 <header>
   <button class="bk" id="back" aria-label="Back">←</button>
   <div class="ht"><b>Python Editor</b><small>நிரல் எழுதி இயக்கு</small></div>
-  <button type="button" class="pgb" id="pgb">📚 Programs</button>
 </header>
-<nav class="tabs" id="tabs"></nav>
+<div class="tabr"><nav class="tabs" id="tabs"></nav><button type="button" class="pgb" id="pgb">📚 Programs</button></div>
 <div id="vvop"><span></span><button type="button"></button></div>
 <div class="ov" id="ov"><div class="sh"><div class="shh"><b id="ovt"></b><button id="ovx" aria-label="Close">✕</button></div><div class="shb" id="ovb"></div></div></div>
 <main>

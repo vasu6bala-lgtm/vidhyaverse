@@ -549,14 +549,14 @@ html body .top a.vhp{display:inline-flex;align-items:center;gap:7px;height:38px;
     <div class="acts fitb clr"><button class="b4" id="bClr" type="button">✕ Clear All</button></div>
     </section>
     <div class="msg" id="msg"></div>
-    <p class="ver">Generator version: 26 Dec 2026 · v19 (textbooks)</p>
+    <p class="ver">Generator version: 26 Dec 2026 · v20</p>
 
 <div class="akbox noprint" id="akBox">
   <h3>Answer Key from a Question Paper</h3>
-  <p>Upload a question paper PDF (typed or scanned) or a clear photo, or paste the questions below. Scanned copies and photos take longer to read. Book-back questions get the book-back answer. Other questions are searched in the textbook, with the lesson and page number. If it is not there either, you get a hint.</p>
-  <div class="akrow"><input type="file" id="akFile" class="akfile" accept="application/pdf,.pdf,.txt,image/*"></div>
-  <textarea id="akTxt" placeholder="Or paste the questions here. Type 2m, 3m or 5m after each question.&#10;What is a tuple? 2m&#10;Explain while loop with example. 5m"></textarea>
-  <p class="aktip" style="border:1px solid #7dd3fc;background:#f0f9ff;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px">💡 Choose the <b>class, subject and medium</b> above. Type <b>2m</b>, <b>3m</b> or <b>5m</b> after each question to get the answer for that mark.<br>வினாவின் இறுதியில் <b>2m</b>, <b>3m</b> அல்லது <b>5m</b> எனக் குறிப்பிடவும்.</p>
+  
+  <div class="akrow"><input type="file" id="akFile" class="akfile" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,image/*"></div>
+  <div id="akUse" style="margin:6px 0;padding:6px 10px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;color:#0c4a6e;font-size:14px"></div><textarea id="akTxt" placeholder="Or paste the questions here. Type 2m, 3m or 5m after each question.&#10;What is a tuple? 2m&#10;Explain while loop with example. 5m"></textarea>
+  <div class="aktip" style="border:1px solid #7dd3fc;background:#f0f9ff;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px"><b>💡 Tips / குறிப்புகள்</b><ul style="margin:0;padding-left:18px"><li>Tamil font problem? Upload the same question paper in English and choose <b>TM</b>. You will get the answers in Tamil.</li><li>தமிழ் எழுத்துருச் சிக்கலா? அதே வினாத்தாளை ஆங்கிலத்தில் பதிவேற்றி, <b>TM</b> தேர்ந்தெடுக்கவும். விடைகள் தமிழில் கிடைக்கும்.</li><li>Type <b>2m</b>, <b>3m</b> or <b>5m</b> after each question to get the answer for that mark.</li><li>வினாவின் இறுதியில் <b>2m</b>, <b>3m</b> அல்லது <b>5m</b> எனக் குறிப்பிடவும்.</li></ul></div><details class="akmore" style="margin:2px 0 6px;font-size:13px;color:#334155"><summary style="cursor:pointer;color:#0369a1;font-weight:600">More / மேலும்</summary><p style="margin:4px 0">Upload a question paper as a PDF (typed or scanned), a Word file (.docx) or a clear photo, or paste the questions. Scanned copies and photos take longer to read. Book-back questions get the book-back answer. Other questions are searched in the textbook, with the lesson and page number. If it is not there either, you get a hint.</p><p style="margin:4px 0">Answers come in the medium chosen above (EM, TM or Both), even when the question is in English. Choose the class and subject at the top of the page. If a PDF's Tamil letters are broken, its pages are read as pictures, which takes longer.</p></details>
   <div class="akrow"><button type="button" class="akbtn go" id="akGo" title="Type 2m, 3m or 5m after each question. Example: What is a tuple? 2m">Get Answer Key</button><button type="button" class="akbtn" id="akClr" style="background:#fff;color:#0c4a6e;border:1px solid #7dd3fc">Clear</button><span id="akMsg" style="font-size:13px;color:#0c4a6e"></span></div>
 </div>
 
@@ -1437,14 +1437,14 @@ function akRunAll(){[].forEach.call(document.querySelectorAll('#akRes .akrun'),a
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.akgo');if(b)akRun(b.closest('.akrun'));});
 function run(text,ocr){run0(text,ocr,null);}
 function run0(text,ocr,TBI){var TH=ocr?0.68:0.8;
-  var med=(window.vvSt&&window.vvSt().med)||'EM',idx=build(),qs=split(text);
+  var med=(window.vvSt&&window.vvSt().med)||'EM',idx=build(),qs=split(window.vvPre?window.vvPre(text):text);
   if(!qs.length){qs=[{no:1,sub:'',txt:text,part:0}];}
   var res=qs.map(function(q){var A=grams(q.txt),mc=window.vvTB.mcq(q.txt),QW=words(q.txt),mk=q.mk||(mc?1:(q.part||markOf(q.no,q.txt))),best=null;
     idx.forEach(function(r){var s=(mc&&r.it.m!==1?.8:1)*Math.max(cont(r.ge,A),cont(r.gt,A));var sz=Math.max(r.ge.size,r.gt.size);if(sz<14)s*=0.85;if(mk&&r.it.m===mk)s+=0.04;
       if(s>=TH-.06&&s<.97&&!akTopic(r.it,QW,ocr,q.txt))s=Math.min(s,.5);if(!best||s>best.s||(s===best.s&&sz>best.sz))best={s:s,r:r,sz:sz};});
     return {q:q,best:best,mk:mk,mc:mc};});
   var cnt={};res.forEach(function(x){if(x.best&&x.best.s>=TH)cnt[x.best.r.k]=(cnt[x.best.r.k]||0)+1;});
-  var subj=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];var stv=window.vvSt&&window.vvSt();if(stv&&(!subj||qs.some(function(q){return q.mk;})))subj=(stv.cls==='11'?'11':'')+stv.subj;
+  var subj=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];var stv=window.vvSt&&window.vvSt();if(stv){var ck=(stv.cls==='11'?'11':'')+stv.subj;if(subj&&cnt[ck]&&cnt[ck]>=0.4*cnt[subj])subj=ck;}if(stv&&(!subj||qs.some(function(q){return q.mk;})))subj=(stv.cls==='11'?'11':'')+stv.subj;
   if(subj)res.forEach(function(x){if(x.best&&x.best.r.k!==subj){var A=grams(x.q.txt),b2=null;idx.forEach(function(r){if(r.k!==subj)return;var s=(x.mc&&r.it.m!==1?.8:1)*Math.max(cont(r.ge,A),cont(r.gt,A));if(x.mk&&r.it.m===x.mk)s+=0.04;if(s>=TH-.06&&s<.97&&!akTopic(r.it,words(x.q.txt),ocr,x.q.txt))s=Math.min(s,.5);if(!b2||s>b2.s)b2={s:s,r:r};});if(b2&&(b2.s>=x.best.s-0.05||x.q.mk))x.best=b2;}});
   if(TBI===null){msg('Checking the textbook…');window.vvTB.load(subj,med).then(function(I){msg(I?'':'');run0(text,ocr,I||false);});return;}
   var ok=0,hi=0,no=0,ru=0,tbn=0,html='';
@@ -1485,7 +1485,7 @@ $('akGo').onclick=function(){var f=$('akFile').files[0],t=$('akTxt').value.trim(
   var p;if(!f)p=Promise.resolve(t);
   else if(/\.txt$/i.test(f.name))p=f.text();
   else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp)$/i.test(f.name)){isOcr=true;p=ocrImages([f]);}
-  else p=f.arrayBuffer().then(function(b){buf=b;return pdfText(new Uint8Array(b.slice(0)));}).then(function(tx){if(norm(tx).length>=60)return tx;isOcr=true;msg('This looks like a scanned copy. Reading it…');return pdfImages(new Uint8Array(buf)).then(ocrImages);});
+  else p=f.arrayBuffer().then(function(b){buf=b;return pdfText(new Uint8Array(b.slice(0)));}).then(function(tx){var bad=window.vvBadTa&&window.vvBadTa(tx);if(norm(tx).length>=60&&!bad)return tx;isOcr=true;msg(bad?'The Tamil letters in this PDF are stored wrongly (a font problem), so the pages are read as pictures. This takes longer, about a minute a page. Quicker: upload the same paper in English with TM chosen. / இந்த PDF-இல் தமிழ் எழுத்துகள் தவறாக உள்ளன; பக்கங்கள் படமாகப் படிக்கப்படுகின்றன. சற்று நேரமாகும். விரைவாக: அதே ஆங்கில வினாத்தாளைப் பதிவேற்றவும்…':'This looks like a scanned copy. Reading it…');return pdfImages(new Uint8Array(buf)).then(ocrImages);});
   p.then(function(txt){txt=(txt||'')+(f&&t?'\n'+t:'');if(norm(txt).length<(isOcr||f?20:6)){msg('Could not read any text. Use a clearer scan or photo, or paste the questions.');return;}msg('');run(txt,isOcr);})
    .catch(function(e){msg(e&&e.message==='ocr'?'Could not load the scanned-copy reader. Check the internet connection, or paste the questions.':'Could not read the file. Check the internet connection, or paste the questions instead.');});};
 $('akX').onclick=function(){akReset(true);};
@@ -1512,6 +1512,78 @@ function tbk(key){if(TBK.books[key]||!LINK[key])return Promise.resolve();if(PEND
  return PEND[key]=fetch('textbook_'+key.replace(/^(CS|CA)$/,'12$1')+'_EM.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(rows){
   TBK.add(key,{name:NAME[key]+' (English Medium) – Tamil Nadu textbook',link:'https://drive.google.com/file/d/'+LINK[key]+'/view',off:'6',lessons:ls,pages:toPages(rows)});}).catch(function(){PEND[key]=null;});}
 var L0=window.vvTB.load;window.vvTB.load=function(key,med){return Promise.all([L0(key,med),tbk(key)]).then(function(r){return r[0];});};
+})();</script>
+<script id="akcross">/* Tamil medium: if the Tamil textbook search fails (English question, or a Tamil font that can't be read), find it in the English textbook, then give the same section from the Tamil textbook. If that can't be found, say so clearly. */
+(function(){var T=window.vvTB;if(!T)return;var L0=T.load,F0=T.find;
+T.load=function(key,med){var p=L0(key,med);if(med!=='TM')return p;return Promise.all([p,L0(key,'EM')]).then(function(r){if(r[0]&&r[1])r[0]._em=r[1];return r[0];});};
+function eng(q){var w=String(q).replace(/<[^>]+>/g,' ').match(/\b[A-Za-z][A-Za-z+#]*\b/g)||[];w=w.filter(function(x){return /[aeiouy]/i.test(x)&&(x.length>2||/^(is|of|in|an|on|to|or|a)$/i.test(x));});return w.length>=2?w.join(' '):'';}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});}
+var S0=T.side,LH=null;T.side=function(q,ta){if(ta&&LH&&!/[\u0b80-\u0bff]{3}/.test(String(q))){var h=LH;LH=null;return '<p class="h"><b>'+esc(h.replace(/^\d+(\.\d+)*\.?\s*/,'').replace(/\s*\([^)]*\)\s*$/,''))+':</b></p>';}LH=null;return S0.apply(this,arguments);};
+function keep(r){LH=r&&r.h&&/[\u0b80-\u0bff]/.test(r.h)?r.h:null;return r;}
+T.find=function(I,txt,mk,ta){LH=null;var r=F0(I,txt,mk,ta);if(r&&ta)return keep(r);if(r||!ta||!I||!I._em||mk===1)return r;
+ var e=eng(txt);if(!e)return null;var r2=F0(I._em,e,mk,false);if(!r2)return null;
+ var m=/^(\d+(?:\.\d+)+)\.?\s/.exec(r2.h||''),S=null;
+ if(m)for(var i=0;i<I.S.length;i++){var s=I.S[i];if(s.l===r2.l&&new RegExp('^'+m[1].replace(/\./g,'\\.')+'\\.?(\\s|$)').test(s.h)){S=s;break;}}
+ if(S){var q2=S.h.replace(/^\d+(\.\d+)*\.?\s*/,''),r3=F0(I,q2,mk,true);if(r3&&r3.l===S.l&&r3.h===S.h)return keep(r3);
+  var pts=S.b.map(function(x){return x.replace(/\f/g,'').trim();}).filter(Boolean).slice(0,mk>=5?8:mk===3?4:3);
+  if(pts.length)return keep({l:S.l,p:S.p,h:S.h,html:'<ul>'+pts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>',cv:r2.cv,hd:r2.hd});}
+ return {l:r2.l,p:r2.p,h:r2.h,html:'<p style="color:#b45309"><b>⚠ தமிழ் பாடநூலில் இதற்கான விடை கிடைக்கவில்லை. ஆங்கிலப் பாடநூலில் உள்ள விடை கீழே (ஆங்கிலப் பாடநூல், பக்கம் '+r2.p+'):</b></p>'+r2.html,cv:r2.cv,hd:r2.hd};};
+})();</script>
+<script id="akmed">/* Answer Key uses the class, subject and medium chosen at the top (or in the home page link), shows them, and gets the key again when they change */
+(function(){var $=function(i){return document.getElementById(i)};if(!$('akUse')||!window.vvSt)return;
+var SB={CS:['Computer Science','கணினி அறிவியல்'],CA:['Computer Applications','கணினிப் பயன்பாடுகள்']},MD={EM:['English Medium','ஆங்கில வழி'],TM:['Tamil Medium','தமிழ் வழி'],BI:['Tamil + English Medium','தமிழ் + ஆங்கில வழி']};
+var last='';
+function btns(med){return '<div class="akmb" style="display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap">'+[['EM','EM – English'],['TM','TM – தமிழ்'],['BI','Both / இரண்டும்']].map(function(b){var on=b[0]===med;return '<button type="button" data-m="'+b[0]+'" style="flex:1;min-width:84px;padding:7px 8px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;border:1.5px solid #0284c7;'+(on?'background:#0284c7;color:#fff':'background:#fff;color:#0c4a6e')+'">'+(on?'✓ ':'')+b[1]+'</button>';}).join('')+'</div>';}
+$('akUse').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;var t=document.querySelector('#sMed [data-v="'+b.getAttribute('data-m')+'"]');if(t)t.click();later();});
+function show(){var s=window.vvSt(),c=s.cls||'12',sb=SB[s.subj]||SB.CS,m=MD[s.med]||MD.EM,k=c+s.subj+s.med;
+ $('akUse').innerHTML='📘 <b>Answer key for: Class '+c+' • '+sb[0]+' • '+m[0]+'</b><br><span style="font-size:13px">விடைக்குறிப்பு: வகுப்பு '+c+' • '+sb[1]+' • '+m[1]+'</span>'+btns(s.med);
+ if(last&&k!==last&&$('akRes').innerHTML.trim()){if($('akTxt').value.trim()&&!($('akFile').files||[]).length)setTimeout(function(){$('akGo').click();},50);else{$('akRes').innerHTML='';var mm=$('akMsg');if(mm)mm.textContent=s.med==='TM'?'வழி மாறியுள்ளது. மீண்டும் Get Answer Key அழுத்தவும்.':'Changed. Tap Get Answer Key again.';}}
+ last=k;}
+function later(){setTimeout(show,30);}
+['mCls','mSubj'].forEach(function(i){var e=$(i);if(e)e.addEventListener('change',later);});
+var sm=$('sMed');if(sm)sm.addEventListener('click',later);
+show();})();</script>
+<script id="akpre">/* Question papers with font problems: find broken Tamil text (read as pictures instead), fix options and question numbers that run together, and change Bamini-font Tamil in Word files to normal Tamil */
+(function(){var V=null,TA=/[\u0b80-\u0bff]+/g;
+function vocab(){if(V)return V;V=new Set();var D=window.vvD||{};Object.keys(D).forEach(function(k){(D[k].items||[]).concat(D[k].sc||[]).forEach(function(it){[it.t,it.kt,it.tb].concat(it.to||[]).forEach(function(x){(String(x||'').replace(/<[^>]+>/g,' ').match(TA)||[]).forEach(function(w){V.add(w);});});});});return V;}
+window.vvBadTa=function(t){var w=(String(t).match(TA)||[]).filter(function(x){return x.length>=3;});if(w.length<30)return false;var v=vocab(),h=0;w.forEach(function(x){if(v.has(x))h++;});return h/w.length<0.65;};
+window.vvPre=function(t){t=String(t);
+ t=t.replace(/([^\s(\[])((?:அ|ஆ|இ|ஈ)\s?\))/g,'$1 $2');
+ var L=t.split('\n'),out=[],exp=0;
+ L.forEach(function(line){var m=line.match(/^\s*(\d{1,2})\s*[.)]/);if(m)exp=+m[1]+1;
+  var guard=0;while(exp&&guard++<5){var re=new RegExp('(\\S)('+exp+')\\s*\\.\\s*(?=[^\\d\\s]|\\s+\\S)'),mm=re.exec(line);
+   if(!mm||mm.index<3||!/[)\u0b80-\u0bffA-Za-z]/.test(line.slice(0,mm.index+1))||!/(அ|ஆ|இ|ஈ|[a-d])\s?\)/.test(line.slice(0,mm.index+1)))break;
+   var cut=mm.index+1;out.push(line.slice(0,cut));line=line.slice(cut);exp++;}
+  out.push(line);});
+ return out.join('\n');};
+/* Bamini (and Baamini / TAU) keyboard fonts: letters typed as English keys */
+var BM={a:'ய',b:'ண',c:'உ',d:'ன',e:'ந',f:'க',g:'ப',h:'ா',i:'ை',j:'த',k:'ம',l:'ல',m:'அ',n:'ெ',o:'ழ',p:'வ',q:'ஞ',r:'ச',s:'ய',t:'வ',u:'ர',v:'எ',w:'ற',x:'ஷ',y:'ல',z:'ஸ',A:'ஆ',B:'ங',C:'ஊ',D:'ஐ',E:'ஈ',F:'ஒ',G:'ஓ',H:'ஹ',I:'ஜ',J:'து',K:'மு',L:'ழு',M:'ஔ',N:'ே',O:'டி',P:'டீ',Q:'ஞ',R:'ச',S:'ஞ',T:'வு',U:'ரு',V:'ஏ',W:'று',X:'ஜ',Y:'ளு',Z:'ஸ',';':'்','[':'ு','{':'ூ','\\':'ி','|':'ீ','`':'ஃ'};
+function bam(t){var o='';for(var i=0;i<t.length;i++){var c=t[i];o+=BM.hasOwnProperty(c)?BM[c]:c;}
+ o=o.replace(/([\u0bc6\u0bc7\u0bc8])([\u0b95-\u0bb9])(\u0bbe)?/g,function(m,v,c,a){if(a)return c+(v==='\u0bc6'?'\u0bca':v==='\u0bc7'?'\u0bcb':v+a);return c+v;});
+ return o;}
+window.vvBamini=bam;
+var DT=window.vvDocxText;if(DT){window.vvDocxText=function(buf){return DT(buf);};}
+})();</script>
+<script id="akdocx">/* Read a Word (.docx) question paper in the browser, offline: its text is put in the box and the answer key is made as usual */
+(function(){var $=function(i){return document.getElementById(i)};var go=$('akGo');if(!go||!go.onclick)return;var G0=go.onclick;
+function u16(d,o){return d[o]|d[o+1]<<8;}function u32(d,o){return (d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0;}
+function entry(d,name){var e=-1;for(var i=d.length-22;i>=Math.max(0,d.length-66000);i--){if(u32(d,i)===0x06054b50){e=i;break;}}if(e<0)throw 0;
+ var n=u16(d,e+10),o=u32(d,e+16),td=new TextDecoder();for(var k=0;k<n;k++){if(u32(d,o)!==0x02014b50)break;var m=u16(d,o+10),cs=u32(d,o+20),fl=u16(d,o+28),xl=u16(d,o+30),cl=u16(d,o+32),lo=u32(d,o+42),fn=td.decode(d.subarray(o+46,o+46+fl));
+  if(fn===name){var st=lo+30+u16(d,lo+26)+u16(d,lo+28);return {m:m,b:d.subarray(st,st+cs)};}o+=46+fl+xl+cl;}throw 0;}
+function inflate(e){if(e.m===0)return Promise.resolve(new TextDecoder().decode(e.b));return new Response(new Blob([e.b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();}
+var NUM=null;function numbering(xml){NUM={};if(!xml)return;var X=new DOMParser().parseFromString(xml,'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',A={};[].forEach.call(X.getElementsByTagNameNS(W,'abstractNum'),function(a){var id=a.getAttributeNS(W,'abstractNumId'),L={};[].forEach.call(a.getElementsByTagNameNS(W,'lvl'),function(l){var f=l.getElementsByTagNameNS(W,'numFmt')[0],st=l.getElementsByTagNameNS(W,'start')[0];L[l.getAttributeNS(W,'ilvl')]={fmt:f?f.getAttributeNS(W,'val'):'',start:st?+st.getAttributeNS(W,'val'):1};});A[id]=L;});[].forEach.call(X.getElementsByTagNameNS(W,'num'),function(n){var id=n.getAttributeNS(W,'numId'),an=n.getElementsByTagNameNS(W,'abstractNumId')[0],L=an&&A[an.getAttributeNS(W,'val')];if(L)for(var k in L)NUM[id+'_'+k]=L[k];});}
+function text(xml){var X=new DOMParser().parseFromString(xml,'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',out=[];
+ var cnt={};[].forEach.call(X.getElementsByTagNameNS(W,'p'),function(p){var t='',np=p.getElementsByTagNameNS(W,'numPr')[0];
+ if(np){var ni=np.getElementsByTagNameNS(W,'numId')[0],il=np.getElementsByTagNameNS(W,'ilvl')[0],id=ni&&ni.getAttributeNS(W,'val'),lv=il?il.getAttributeNS(W,'val'):'0',f=NUM&&NUM[id+'_'+lv];if(f&&f.fmt==='decimal'){var key=id+'_'+lv;cnt[key]=(cnt[key]==null?f.start:cnt[key]+1);t=cnt[key]+'. ';}}
+ (function walk(n){[].forEach.call(n.childNodes,function(c){if(c.nodeType!==1)return;var l=c.localName;if(l==='r'){var rf=c.getElementsByTagNameNS(W,'rFonts')[0],fn=rf?(rf.getAttributeNS(W,'ascii')||rf.getAttributeNS(W,'hAnsi')||''):'';if(/ba+mini|^TAU|^TAM-|^TSC|kalaham|vanavil|elango/i.test(fn)&&window.vvBamini){var tt='';[].forEach.call(c.getElementsByTagNameNS(W,'t'),function(x){tt+=x.textContent;});t+=/[\u0bcd]$/.test(t)&&/^;/.test(tt)?window.vvBamini(tt.slice(1)):window.vvBamini(tt);return;}walk(c);return;}if(l==='t')t+=c.textContent;else if(l==='tab')t+=' ';else if(l==='br'||l==='cr')t+='\n';else if(l!=='p'&&l!=='instrText'&&l!=='delText')walk(c);});})(p);out.push(t);});
+ return out.join('\n').replace(/[ \u00a0]{2,}/g,' ');}
+window.vvDocxText=function(buf){var d=new Uint8Array(buf),ne=null;try{ne=entry(d,'word/numbering.xml');}catch(e){}return (ne?inflate(ne):Promise.resolve('')).then(function(nx){try{numbering(nx);}catch(e){NUM={};}return inflate(entry(d,'word/document.xml'));}).then(text);};
+go.onclick=function(){var f=$('akFile').files[0],me=this,ar=arguments;
+ if(f&&/\.doc$/i.test(f.name)){$('akMsg').textContent='This is an old Word file (.doc). Save it as .docx or PDF, then choose it again.';return;}
+ if(!f||!/\.docx$/i.test(f.name))return G0.apply(me,ar);
+ $('akMsg').textContent='Reading…';
+ f.arrayBuffer().then(window.vvDocxText).then(function(t){if(!t||t.replace(/\s/g,'').length<20)throw 0;var box=$('akTxt'),old=box.value.trim();box.value=t.trim()+(old?'\n'+old:'');$('akFile').value='';G0.apply(me,ar);})
+  .catch(function(){$('akMsg').textContent='Could not read this Word file. Save it as PDF, or paste the questions.';});};
 })();</script>
 <script id="clrjs">(function(){var b=document.getElementById('bClr');if(!b)return;b.onclick=function(){try{localStorage.removeItem('vv_qpg_v1');sessionStorage.setItem('vv_qpg_blank','1');}catch(e){}location.href=location.pathname;};var bl=null;try{bl=sessionStorage.getItem('vv_qpg_blank');sessionStorage.removeItem('vv_qpg_blank');}catch(e){}if(bl){var P=document.getElementById('paper');if(P)P.innerHTML='<div style="text-align:center;color:#9a3412;padding:40px 10px;font:600 15px Poppins,sans-serif">Choose the options above and tap <b>↻ New Paper</b> to make a question paper.</div>';}})();</script><div id="pvbar"><span>Print Preview</span><button class="p" type="button" id="pvP">🖨 Print / PDF</button><button class="c" type="button" id="pvC">✕ Close</button></div>
 <script id="pvjs">(function(){var b=document.getElementById('bPrev');if(!b)return;var sh=document.querySelector('.sheet'),y=0;
