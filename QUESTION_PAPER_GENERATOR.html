@@ -529,7 +529,7 @@ html body .top a.vhp{display:inline-flex;align-items:center;gap:7px;height:38px;
     <section class="stp"><h2><span class="sn">3</span>Questions</h2>
       <div class="row"><div class="seg" id="sMode"><button data-v="std">70 Marks</button><button data-v="cust">Customise</button><button data-v="om">One Mark</button></div></div>
       <div class="srcbox" id="srcBox"><b class="srct">Questions from public exams<small>March 2020 – June 2026 • பொதுத்தேர்வு வினாக்கள்</small></b><label><span>⭐ Public exam repeated questions<small>Asked 2 or more times</small></span><input type="checkbox" id="src_rep"></label><label><span>Asked once<small>Came only 1 time in public exams</small></span><input type="checkbox" id="src_once"></label><label><span>Show exam year<small>Example: (Mar 2023, Jun 2025)</small></span><input type="checkbox" id="srcY"></label><label><span>Leave out 2026 questions<small>Asked in March, June/July 2026</small></span><input type="checkbox" id="b26"></label><div class="srcm" id="srcMsg" aria-live="polite"></div></div>
-      <div class="cust" id="omBox"><div class="cg c2g"><label id="omNl" hidden>No. of Questions<input type="number" id="omN" min="1" max="200" value="15"></label><label>Time (Hours)<input type="text" id="omT" placeholder="e.g. 0:20"></label><label class="omsl">Question Paper Sets • வரிசைகள்<select id="omSets"><option value="1">One paper only</option><option value="2">2 sets: A, B</option><option value="4">4 sets: A, B, C, D</option></select></label></div><div class="ctot" id="omSum"></div></div>
+      <div class="cust" id="omBox"><div class="cg c2g"><label id="omNl" hidden>No. of Questions<input type="number" id="omN" min="1" max="200" value="15"></label><label>Time (Hours)<input type="text" id="omT" placeholder="e.g. 0:20"></label><label class="omsl">Question Paper Sets • வரிசைகள்<select id="omSets"><option value="1">Set 1</option><option value="2">Set 1, 2</option><option value="3">Set 1, 2, 3</option></select></label></div><div class="ctot" id="omSum"></div></div>
       <div class="cust" id="custBox">
         <div id="secList"></div>
         <button type="button" class="addsec" id="bAdd">＋ Add Section</button>
@@ -550,7 +550,7 @@ html body .top a.vhp{display:inline-flex;align-items:center;gap:7px;height:38px;
     <div class="acts fitb clr"><button class="b4" id="bClr" type="button">✕ Clear All</button></div>
     </section>
     <div class="msg" id="msg"></div>
-    <p class="ver">Generator version: 30 Dec 2026 · v38</p>
+    <p class="ver">Generator version: 30 Dec 2026 · v39</p>
 
 <style id="akbig">/* Question Paper Generator: small, neat words (screen only; the printed paper is not changed) */
 @media screen{
@@ -799,15 +799,27 @@ var LT_EN=['a','b','c','d'],LT_TA=['அ','ஆ','இ','ஈ'];
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function shuffle(a,r){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 /* pick n items, spreading them over as many lessons as possible */
-function pick(pool,n,r){if(!srcOn())return pick0(pool,n,r);var o=[];for(var t=0;t<3&&o.length<n;t++)o=o.concat(pick0(pool.filter(function(it){return tier(it)===t;}),n-o.length,r));return o;}
-function compulsory(m,items,r){if(!srcOn())return compulsory0(m,items,r);
+var PB={n:0,p:0};
+function isPub(it){return !!(it&&(it.pc||it.yr));}
+function mix40(){return !srcOn()&&st.cls!=='11'&&st.mode!=='sc';}
+function pbAdd(a){a.forEach(function(it){if(it){PB.n++;if(isPub(it))PB.p++;}});return a;}
+function pick40(pool,n,r){var A=pool.filter(function(it){return isPub(it)&&!is26(it);}),B=pool.filter(function(it){return !isPub(it)&&!is26(it);}),C=pool.filter(is26);
+  var k=Math.max(0,Math.min(n,Math.round(0.4*(PB.n+n))-PB.p)),o=pick0(A,k,r);
+  [B,A,C].forEach(function(X){if(o.length<n)o=o.concat(pick0(X.filter(function(it){return o.indexOf(it)<0;}),n-o.length,r));});return pbAdd(o);}
+function pick(pool,n,r){if(mix40())return pick40(pool,n,r);if(!srcOn())return pick0(pool,n,r);var o=[];for(var t=0;t<3&&o.length<n;t++)o=o.concat(pick0(pool.filter(function(it){return tier(it)===t;}),n-o.length,r));return o;}
+function compulsory(m,items,r,used){
+  var G=items.concat(scPool(m)).filter(function(it){return it.m===m&&isProg(it)&&!(used||[]).some(function(u){return samePg(u,it);});});
+  if(mix40()){var G6=G.filter(function(it){return !is26(it);});if(G6.length)G=G6;}
+  for(var g=srcOn()?0:3;g<4;g++){var Z=g===3?G:G.filter(function(it){return tier(it)===g;});if(Z.length)return Z[Math.floor(r()*Z.length)];}
+  if(!srcOn())return compulsory0(m,items,r);
   var P=items.concat(scPool(m).filter(function(it){return it.yr;})).filter(function(it){return it.m===m;}),rx=/output|program|code|syntax/i,pg=function(it){return it.p||rx.test((it.e||'')+(it.eb||''));};
   for(var t=0;t<2;t++){var c=P.filter(function(it){return tier(it)===t&&pg(it);});if(c.length)return c[Math.floor(r()*c.length)];}
   for(t=0;t<2;t++){c=P.filter(function(it){return tier(it)===t;});if(c.length)return c[Math.floor(r()*c.length)];}
   return compulsory0(m,items,r);}
 function srcNote(P){var q=document.getElementById('b26');if(q)q.checked=!!st.no26;var b=document.getElementById('srcMsg');if(!b)return;var box=document.getElementById('srcBox');box.hidden=st.cls==='11'||st.mode==='sc';
   ['rep','once'].forEach(function(k){var c=document.getElementById('src_'+k);if(c)c.checked=st.src===k||st.src==='pub';});var y=document.getElementById('srcY');y.checked=!!st.yrs;y.parentNode.hidden=!srcOn();
-  if(!srcOn()||!P||P.err){b.textContent='';return;}var A=[].concat(P.one||[],P.two||[],P.three||[],P.five||[]);(P.parts||[]).forEach(function(x){A=A.concat(x.items);});
+  if(!P||P.err||(!srcOn()&&!mix40())){b.textContent='';return;}
+  if(!srcOn()){var A0=allIn(P),p0=A0.filter(isPub).length,s6=A0.filter(is26).length;b.textContent='✓ '+p0+' of '+A0.length+' questions are from public exams ('+(s6?s6+' from 2026':'2026 not used')+'). Others are from book back. Tick a box above for more public exam questions.';return;}var A=[].concat(P.one||[],P.two||[],P.three||[],P.five||[]);(P.parts||[]).forEach(function(x){A=A.concat(x.items);});
   var n=[0,0,0];A.forEach(function(it){if(!it)return;n[tier(it)]++;});var tot=A.length;
   var W={rep:['were asked 2 or more times','were asked once'],once:['were asked once','were asked 2 or more times'],pub:['are from public exams','']}[srcOn()];
   b.textContent=n[0]===tot?'✓ All '+tot+' questions '+W[0]+(srcOn()==='pub'?'':' in public exams')+'.':'✓ '+n[0]+' of '+tot+' questions '+W[0]+(n[1]?', '+n[1]+' '+W[1]:'')+(n[2]?', '+n[2]+' are from book back':'')+'. For more, choose more lessons.';}
@@ -846,9 +858,23 @@ function compulsory0(m,items,r){
 function isEO(x){return +x.q===5&&x.eo!==false;}
 function isCM(x){return (+x.q===2||+x.q===3)&&x.cm!==false;}
 function chosenTotal(){var t=0;st.secs.forEach(function(x){t+=(isEO(x)?(+x.g||0):Math.min(+x.a||0,+x.g||0))*(+x.k||0);});return t;}
+function setN(){return Math.max(1,Math.min(3,+st.sets||1));}
+function qtxt(h){return String(h||'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\((March|June|July)\s+\d{4}\)/g,'');}
+function qkey(it){return (qtxt(it.e)+'|'+qtxt(it.eb)).toLowerCase().replace(/[^a-z0-9|<>+*=%-]/g,'');}
+/* same program in two lists */
+function samePg(a,b){if(!a||!b)return false;if(a===b)return true;var z=function(it){return qtxt(it.eb).replace(/\s+/g,'');};return qkey(a)===qkey(b)||(!!z(a)&&z(a)===z(b));}
+/* a real program: code to read, or a program to write (not syntax, SQL or theory) */
+function isProg(it){var e=qtxt(it.e),b=qtxt(it.eb),c=(it.eb||'')+(it.e||'');
+  if(st.cls!=='11'&&st.subj==='CS'&&it.l<5)return false;
+  if(/syntax (of|for)|syntax and purpose|the syntax|a syntax|general syntax|is the syntax|\bnotes? on\b|write about|\bSQL\b|\bquery\b|flow ?chart|pseudo|normal function/i.test(e)||/^\s*Table:/.test(b))return false;
+  return /<pre/i.test(c)||/\b(write|develop|create|rewrite)\b.{0,60}\b(program|code|coding|script|statements?)\b/i.test(e)||/\boutput\b.{0,40}\b(code|program|script)\b/i.test(e);}
 function makePaper(){
-  var r=rng(st.seed),on=lessonsOn();
+  var r=rng(st.seed),on=lessonsOn();PB={n:0,p:0};
   var M=st.med,items=D[DK()].items.filter(function(it){return no26(it)&&on.indexOf(it.l)>=0&&(!it.only||(M==='EM'&&it.only==='e')||(M==='TM'&&it.only==='t'));});
+  if(st.mode!=='sc'){/* questions that are in both books first, so the Tamil and English papers are the same */
+    var nd={1:15,2:9,3:9,5:10};if(st.mode==='om')nd={1:15*setN()};if(st.mode==='cust'){nd={};st.secs.forEach(function(x){nd[+x.q]=(nd[+x.q]||0)+(+x.g||0)*(isEO(x)?2:1);});}
+    var bth=items.filter(function(it){return !it.only;}),cn={};bth.forEach(function(it){cn[it.m]=(cn[it.m]||0)+1;});
+    items=items.filter(function(it){return !it.only||(cn[it.m]||0)<(nd[it.m]||0);});}
   if(st.mode==='sc'){
     var want={2:4,3:4,5:4},sp=[],MO={March:3,June:6};
     var yk=function(it){var a=(it.yr||'').split(' ');return (+a[1]||0)*10+(MO[a[0]]||0);};
@@ -860,7 +886,10 @@ function makePaper(){
     return {cust:true,sc:true,parts:sp};
   }
   if(st.mode==='om'){var op=items.filter(function(it){return it.m===1;});if(!op.length)return {err:'No one mark questions in the chosen lessons. Please choose more lessons.'};
-    var on1=Math.max(1,Math.min(15,op.length));OMT=on1;var oc=pick(op,on1,r);try{document.getElementById('omSum').textContent='Total: '+on1+' marks  •  '+op.length+' one mark questions in the chosen lessons'+(+st.sets>1?'  •  '+st.sets+' sets, each with its own answer key':'');}catch(e){}
+    var seen={};op=shuffle(op,r).filter(function(it){var k=qkey(it);return seen[k]?false:(seen[k]=1);});
+    var K=setN(),on1=Math.min(15,Math.floor(op.length/K));if(!on1)return {err:'Not enough one mark questions for '+K+' sets. Please choose more lessons.'};OMT=on1;
+    var o0=pick(op,on1*K,r),oc=[];for(var z0=0;z0<K;z0++)o0.forEach(function(it,i0){if(i0%K===z0)oc.push(it);});var o2=[];for(z0=0;z0<K;z0++)o2=o2.concat(shuffle(oc.slice(z0*on1,(z0+1)*on1),r));oc=o2;
+    try{document.getElementById('omSum').textContent='Total: '+on1+' marks'+(K>1?' for each set':'')+'  •  '+op.length+' one mark questions in the chosen lessons'+(K>1?'  •  '+K+' sets, no question is repeated':'')+(on1<15?'  •  Choose more lessons to get 15 questions'+(K>1?' in each set':''):'');}catch(e){}
     return {cust:true,om:true,parts:[{q:1,m:1,give:on1,ans:on1,eo:false,cm:false,items:oc}]};}
   if(st.mode==='cust'){
     var parts=[],bad='',used=[];
@@ -868,7 +897,7 @@ function makePaper(){
       var pool=items.filter(function(it){return it.m===+x.q&&used.indexOf(it)<0;}),eo=isEO(x),cm=isCM(x),need=eo?2*g:g;
       if(pool.length<need){bad+=(bad?', ':'')+'Section '+(i+1)+': only '+pool.length+' questions';return;}
       var ch,c0=null;
-      if(cm){c0=compulsory(+x.q,pool,r);ch=pick(pool.filter(function(it){return it!==c0;}),g-1,r).sort(byLesson).concat(c0?[c0]:[]);}
+      if(cm){c0=compulsory(+x.q,pool,r,used);pbAdd([c0]);ch=pick(pool.filter(function(it){return !samePg(it,c0);}),g-1,r).sort(byLesson).concat(c0?[c0]:[]);}
       else ch=pick(pool,need,r).sort(byLesson);
       used=used.concat(ch);
       var an=eo?g:Math.min(g,Math.max(1,Math.floor(+x.a||g)));
@@ -881,9 +910,9 @@ function makePaper(){
   items.forEach(function(it){have[it.m]++;});
   for(var m in need){if(have[m]<need[m])return {err:'The chosen lessons do not have enough questions for the full paper. Please choose more lessons.'};}
   var P={one:pick(items.filter(function(it){return it.m===1;}),15,r).sort(byLesson)};
-  var c24=compulsory(2,items,r),c33=compulsory(3,items,r);
-  P.two=pick(items.filter(function(it){return it.m===2&&it!==c24;}),8,r).sort(byLesson).concat([c24]);
-  P.three=pick(items.filter(function(it){return it.m===3&&it!==c33;}),8,r).sort(byLesson).concat([c33]);
+  var c24=compulsory(2,items,r),c33=compulsory(3,items,r);pbAdd([c24,c33]);
+  P.two=pick(items.filter(function(it){return it.m===2&&!samePg(it,c24);}),8,r).sort(byLesson).concat([c24]);
+  P.three=pick(items.filter(function(it){return it.m===3&&!samePg(it,c33);}),8,r).sort(byLesson).concat([c33]);
   P.five=pick(items.filter(function(it){return it.m===5;}),10,r).sort(byLesson);
   return P;
 }
@@ -967,23 +996,26 @@ function scList(P){
   });
   return h;
 }
-/* Set A, B, C, D: the same one mark questions, each set in a different order. No question keeps the same number in two sets (when there are enough questions). */
-function setOrders(n,k,seed){var A=[],i;for(i=0;i<n;i++)A.push(i);var out=[A];for(var z=1;z<k;z++){var best=null,bc=1e9;for(var t=0;t<400&&bc>0;t++){var o=shuffle(A,rng((seed|0)+z*7919+t*104729)),c=0;out.forEach(function(p){for(var j=0;j<n;j++){if(p[j]===o[j])c+=10;if(j&&p.indexOf(o[j])===p.indexOf(o[j-1])+1)c+=n>6?1:0;}});if(c<bc){bc=c;best=o;}}out.push(best);}return out;}
-function setName(z){var L='ABCD'.charAt(z),M=st.med;return M==='EM'?'SET – '+L:M==='TM'?'வரிசை (SET) – '+L:'வரிசை / SET – '+L;}
-window.vvSets=function(){return st.mode==='om'&&CUR&&CUR.P&&CUR.P.cust?Math.max(1,Math.min(4,+st.sets||1)):1;};
-function setPart(P,z){var pt=P.parts[0],o=setOrders(pt.items.length,window.vvSets(),st.seed)[z],p2={};for(var k in pt)p2[k]=pt[k];p2.items=o.map(function(i){return pt.items[i];});p2.ord=o;p2.start=1;return p2;}
+/* Set 1, 2, 3: every set has its own questions */
+function setName(z){var L=String(z+1),M=st.med;return M==='EM'?'SET – '+L:M==='TM'?'வரிசை (SET) – '+L:'வரிசை / SET – '+L;}
+window.vvSets=function(){return st.mode==='om'&&CUR&&CUR.P&&CUR.P.cust?setN():1;};
+function setPart(P,z){var pt=P.parts[0],o=[],p2={};for(var j=0;j<pt.ans;j++)o.push(z*pt.ans+j);for(var k in pt)p2[k]=pt[k];p2.items=o.map(function(i){return pt.items[i];});p2.ord=o;p2.start=1;return p2;}
 function setsHtml(P,T,END){var K=window.vvSets(),h='',keys='',z;
-  for(z=0;z<K;z++){var pt=setPart(P,z),b=headBox(T),qs=pt.items.map(function(it,i){return q(i+1,oneMark(it),z?'':'c0:'+pt.ord[i]);});
+  for(z=0;z<K;z++){var pt=setPart(P,z),b=headBox(T),qs=pt.items.map(function(it,i){return q(i+1,oneMark(it),'c0:'+pt.ord[i]);});
     h+='<div class="setpg'+(z?' brk':'')+'"><div class="setnm">'+setName(z)+'</div>'+b+'<div class="pb">'+sec('I.',st.med==='BI'?TX('TM').p1+'<br>'+TX('EM').p1:T.p1,pt.ans+' × 1 = '+pt.ans,qs)+END+'</div></div>';
     var kh=keyHtml({cust:true,om:true,parts:[pt]});
     keys+='<div class="setkey">'+(st.med==='BI'?'':'')+kh.replace(/(<div class="kh"[^>]*>)([^<]*)(<\/div>)/g,'$1$2 – '+setName(z)+'$3')+'</div>';}
   /* only the first key starts a new page; the "Note" is printed once */
   var d=document.createElement('div');d.innerHTML=keys;[].slice.call(d.querySelectorAll('.key')).forEach(function(k,i){if(i)k.classList.add('kset');});[].slice.call(d.querySelectorAll('.setkey')).forEach(function(k,i){if(i)[].slice.call(k.querySelectorAll('.knotes')).forEach(function(x){x.remove();});});
   return h+'<div class="setkeys">'+d.innerHTML+'</div>';}
+/* medium changed: keep the same questions (also the ones the teacher changed). A question printed in one book only is replaced. */
+function fitMed(P){if(!P||P.err)return false;var M=st.med,on=lessonsOn(),used=allIn(P),A=P.cust?P.parts.map(function(x){return x.items;}):[P.one,P.two,P.three,P.five];
+  return A.every(function(a){return a.every(function(it,i){if(!it||!it.only||(M==='EM'&&it.only==='e')||(M==='TM'&&it.only==='t'))return true;
+    var c=D[DK()].items.filter(function(x){return !x.only&&no26(x)&&x.m===it.m&&on.indexOf(x.l)>=0&&used.indexOf(x)<0;}),s=c.filter(function(x){return x.l===it.l;});if(!s.length)s=c;if(!s.length)return false;a[i]=s[0];used.push(s[0]);return true;});});}
 function render(){
   var out=document.getElementById('paper'),msg=document.getElementById('msg');
-  var sig=JSON.stringify([st.cls,st.subj,st.med,st.seed,st.les,st.mode,st.mode==='cust'?st.secs:st.mode==='om'?st.omn:0,srcOn(),st.no26?1:0]);
-  var P=(CUR&&CUR.sig===sig)?CUR.P:makePaper();CUR={sig:sig,P:P};srcNote(P);
+  var sig=JSON.stringify([st.cls,st.subj,st.mode==='sc'?st.med:'',st.seed,st.les,st.mode,st.mode==='cust'?st.secs:st.mode==='om'?'set'+setN():0,srcOn(),st.no26?1:0]);
+  var P=(CUR&&CUR.sig===sig&&(CUR.med===st.med||fitMed(CUR.P)))?CUR.P:makePaper();CUR={sig:sig,P:P,med:st.med};srcNote(P);
   if(P.err){msg.textContent=P.err;msg.style.display='block';out.innerHTML='';return;}
   msg.style.display='none';
   if(P.sc){out.className='paper sclist';out.innerHTML=scList(P);return;}
@@ -1251,7 +1283,7 @@ document.getElementById('bWord').onclick=function(){
 document.getElementById('bPrint').onclick=function(){window.print();};
 var QT={1:'1 Mark',2:'2 Marks',3:'3 Marks',5:'5 Marks'};
 function custUI(){
-  document.getElementById('custBox').className='cust'+(st.mode==='cust'?' on':'');document.getElementById('omBox').className='cust'+(st.mode==='om'?' on':'');document.getElementById('omN').value=st.omn=15;document.getElementById('omT').value=st.omt||'';document.getElementById('omSets').value=String(st.sets||1);
+  document.getElementById('custBox').className='cust'+(st.mode==='cust'?' on':'');document.getElementById('omBox').className='cust'+(st.mode==='om'?' on':'');document.getElementById('omN').value=st.omn=15;document.getElementById('omT').value=st.omt||'';document.getElementById('omSets').value=String(setN());
   var h='';st.secs.forEach(function(x,i){x.k=+x.q;
     var RNs=['I','II','III','IV','V','VI','VII','VIII'];
     h+='<div class="sr" data-i="'+i+'"><div class="sct"><span class="sno">Section '+RNs[i]+'</span><select data-f="q" aria-label="Question type">'+[1,2,3,5].map(function(m){return '<option value="'+m+'"'+(+x.q===m?' selected':'')+'>'+QT[m]+'</option>';}).join('')+'</select>'+
@@ -1321,6 +1353,7 @@ document.getElementById('paper').addEventListener('click',function(e){
   var isScSlot=!!(P.sc||old.sc||(!P.cust&&(r[0]==='two'||r[0]==='three')&&i===8));if(isScSlot){var sq=scPool(old.m).filter(function(it){return used.indexOf(it)<0;});if(sq.length)pool=sq;else isScSlot=false;}
   var cpt=P.cust&&r[0].charAt(0)==='c'?P.parts[+r[0].slice(1)]:null;
   if(!isScSlot&&((!P.cust&&((r[0]==='two'||r[0]==='three')&&i===8))||(cpt&&cpt.cm&&i===cpt.items.length-1))){var cp=pool.filter(function(it){return isComp(it);});if(cp.length)pool=cp;}
+  if((!P.cust&&(r[0]==='two'||r[0]==='three')&&i===8)||(cpt&&cpt.cm&&i===cpt.items.length-1)){var pg1=D[DK()].items.filter(function(it){return no26(it)&&it.m===old.m&&on.indexOf(it.l)>=0;}).concat(scPool(old.m)).filter(function(it){return isProg(it)&&!used.some(function(u){return samePg(u,it);});});if(pg1.length)pool=pg1;}
   if(!pool.length){b.textContent='No other question';return;}
   pool.sort(byLesson);PK={arr:arr,i:i,pool:pool};
   var ls=[];pool.forEach(function(it){if(ls.indexOf(it.l)<0)ls.push(it.l);});
@@ -1439,7 +1472,7 @@ function saveBlob(blob,name){
     setTimeout(function(){a.remove();},500);setTimeout(function(){URL.revokeObjectURL(u);},60000);}}
 var bw=document.getElementById('bWord');
 if(bw){bw.textContent='⬇ Word';bw.onclick=function(){
-  try{var st=window.vvSt();var name=(st.cls||'12')+'_'+st.subj+'_'+(st.med==='EM'?'English':st.med==='TM'?'Tamil':'Tamil_English')+(st.mode==='sc'?'_Sample_Compulsory_Questions.docx':window.vvSets&&window.vvSets()>1?'_One_Mark_Sets_A_to_'+'ABCD'.charAt(window.vvSets()-1)+'.docx':'_Question_Paper.docx');saveBlob(window.vvDocxBlob(),name);}
+  try{var st=window.vvSt();var name=(st.cls||'12')+'_'+st.subj+'_'+(st.med==='EM'?'English':st.med==='TM'?'Tamil':'Tamil_English')+(st.mode==='sc'?'_Sample_Compulsory_Questions.docx':window.vvSets&&window.vvSets()>1?'_One_Mark_Sets_1_to_'+'123'.charAt(window.vvSets()-1)+'.docx':'_Question_Paper.docx');saveBlob(window.vvDocxBlob(),name);}
   catch(e){alert('Word download failed: '+e.message);}};}
 })();
 </script>
@@ -1816,7 +1849,7 @@ S.keys=S.keys||{};if(S.key&&S.list.some(function(x){return x.k===S.key.id}))S.ke
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function nset(){return window.vvSets?window.vvSets():1}
-function now(z){var s=window.vvSt(),k=s.cls==='11'?[]:window.vvOneKey(z||0);return{id:Date.now(),t:'Class '+(s.cls||'12')+' • '+(s.subj==='CA'?'Computer Applications':'Computer Science')+(nset()>1?' • Set '+'ABCD'.charAt(z||0):''),med:s.med,q:k}}
+function now(z){var s=window.vvSt(),k=s.cls==='11'?[]:window.vvOneKey(z||0);return{id:Date.now(),t:'Class '+(s.cls||'12')+' • '+(s.subj==='CA'?'Computer Applications':'Computer Science')+(nset()>1?' • Set '+'123'.charAt(z||0):''),med:s.med,q:k}}
 function same(a,b){return !!a&&!!b&&JSON.stringify([a.t,a.med,a.q])===JSON.stringify([b.t,b.med,b.q])}
 function clr(){S.key=null;S.ans=[];shown=false;S.fl=[];S.rd=0;edit=false;V.hidden=true;VS.innerHTML='';M.k='';M.s='';save()}
 function kid(k){return [S.sub,k.med,JSON.stringify(k.q.map(function(x){return [x[0],x[1],x[4]]}))].join('|')}
@@ -1903,7 +1936,7 @@ function draw(){var K=S.key,q=K?K.q:[],done=q.filter(function(x,i){return S.ans[
  else{if(miss)h+='<p class="on">No answer in the key for Q '+nums(function(x){return x[1]<0})+'. Tap Edit key to add.</p>';
   if(fk)h+='<p class="on">Please check the key for Q '+fk+'.</p>';
   if(al)h+='<p class="on">Q '+al+': the option order differs in Tamil and English, so both letters are accepted. Please check these.</p>'}
- h+='<div class="oa">'+(K?btn('edit',edit?'✓ Key ready':'✎ Edit key',edit?'go':'',work):btn('own','✎ Type my own key','',work))+(cur.q.length&&nset()>1?'ABCD'.slice(0,nset()).split('').map(function(c,i){return btn('use'+i,'Generator paper: Set '+c,'',work)}).join(''):cur.q.length&&!(K&&same(K,cur))?btn('use','Use the paper from the generator','',work):'')+'</div></div>';
+ h+='<div class="oa">'+(K?btn('edit',edit?'✓ Key ready':'✎ Edit key',edit?'go':'',work):btn('own','✎ Type my own key','',work))+(cur.q.length&&nset()>1?'123'.slice(0,nset()).split('').map(function(c,i){return btn('use'+i,'Generator paper: Set '+c,'',work)}).join(''):cur.q.length&&!(K&&same(K,cur))?btn('use','Use the paper from the generator','',work):'')+'</div></div>';
  if(!edit)h+='<div id="omcV"></div>';
  if(K){var un=S.rd?nums(function(x){return !(S.ans[q.indexOf(x)]>=0)}):'',ck=nums(function(x){return S.fl[q.indexOf(x)]});
  h+='<div class="oc">'+(edit?'':'<b class="ott">Answers</b>'+(ck?'<p class="on">Yellow: not sure. Check with the photo and tap the right letter – Q '+ck+'</p>':'')+(un?'<p class="on">Not read – Q '+un+'. Look at the photo and tap.</p>':''));
@@ -2011,5 +2044,6 @@ body:not(.pvw) .paper .key table.kom>tbody>tr{display:grid!important;grid-templa
 body:not(.pvw) .paper .key table.kom>tbody>tr>td{display:block!important;width:auto!important;border-top:0!important;overflow-wrap:break-word}
 body:not(.pvw) .paper .key table.kom>tbody>tr>td:nth-child(even){border-left:0!important}
 body:not(.pvw) .paper .key table.kom>tbody>tr>td:empty{display:none!important}}</style>
+<style id="vveyecss">#vvEyeL{display:none;position:fixed;inset:0;pointer-events:none;z-index:2147483646;mix-blend-mode:multiply}html[data-eye="1"] #vvEyeL{display:block;background:#ffeccd}html[data-eye="2"] #vvEyeL{display:block;background:#dcc9a8}@media print{#vvEyeL{display:none!important}}</style><script id="vveyejs">/* eye comfort: chosen in Settings on the home page, kept on this device */(function(){var R=document.documentElement,L=document.createElement('div');L.id='vvEyeL';L.setAttribute('aria-hidden','true');R.appendChild(L);function set(v){R.setAttribute('data-eye',v);[].forEach.call(document.querySelectorAll('#vvEye button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-e')===v)})}function get(){try{return localStorage.getItem('vv_eye')||'0'}catch(e){return '0'}}set(get());document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#vvEye button');if(!b)return;try{localStorage.setItem('vv_eye',b.getAttribute('data-e'))}catch(x){}set(b.getAttribute('data-e'))});window.addEventListener('pageshow',function(){set(get())})})();</script>
 </body>
 </html>
