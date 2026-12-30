@@ -876,8 +876,8 @@ function tok(src){var t=[],i=0,n=src.length;
     if(c==="'"){var j=i+1,s='';while(j<n&&src[j]!=="'"){if(src[j]==='\\'&&(src[j+1]==="'"||src[j+1]==='\\')){s+=src[j+1];j+=2;continue}s+=src[j++]}t.push({t:'str',v:JSON.stringify(s)});i=j+1;continue}
     if(c==='"'){var j=i+1,raw='';while(j<n&&src[j]!=='"'){if(src[j]==='\\'){raw+=src[j]+src[j+1];j+=2;continue}raw+=src[j++]}t.push({t:'str',v:interp(raw)});i=j+1;continue}
     var three=src.substr(i,3),two=src.substr(i,2);
-    if(['===','!==','**=','<=>','...'].indexOf(three)>=0){t.push({t:'op',v:three});i+=3;continue}
-    if(['==','!=','<>','<=','>=','&&','||','++','--','+=','-=','*=','/=','.=','%=','=>','->','::','**','??'].indexOf(two)>=0){t.push({t:'op',v:two});i+=2;continue}
+    if(['===','!==','**=','<=>','...','??='].indexOf(three)>=0){t.push({t:'op',v:three});i+=3;continue}
+    if(['==','!=','<>','<=','>=','&&','||','++','--','+=','-=','*=','/=','.=','%=','=>','->','::','**','??','<<','>>','|=','&=','^='].indexOf(two)>=0){t.push({t:'op',v:two});i+=2;continue}
     t.push({t:'op',v:c});i++}
   return t}
 function unesc(s){return s.replace(/\\(n|t|r|"|\\|\$|0)/g,function(m,a){return{n:'\n',t:'\t',r:'\r','"':'"','\\':'\\','$':'$','0':'\0'}[a]})}
@@ -894,33 +894,64 @@ function interp(raw){var parts=[],i=0,lit='';
   return '('+parts.join('+')+')'}
 var FUN={};
 function expr(t){return conv(t,0,t.length)}
-/* convert a token range into JS */
-function conv(t,a,b){var o=[],i=a;
-  function prevVal(){for(var k=o.length-1;k>=0;k--){var x=o[k];if(x==='')continue;return /[\w\)\]"'`]$/.test(x)}return false}
-  while(i<b){var x=t[i];
-    if(x.t==='var'){o.push(x.v==='this'?'this':'v_'+x.v);i++;
-      if(t[i]&&t[i].v==='['&&t[i+1]&&t[i+1].v===']'&&t[i+2]&&t[i+2].v==='='){var last=o.pop();o.push('__push('+last+',');var e=findEnd(t,i+3,b);o.push(conv(t,i+3,e)+')');i=e;}
-      continue}
-    if(x.t==='num'||x.t==='str'){o.push(x.v);i++;continue}
-    if(x.t==='id'){var v=x.v,lv=v.toLowerCase();
-      if(lv==='true'||lv==='false'||lv==='null'){o.push(lv);i++;continue}
-      if(lv==='and'){o.push('&&');i++;continue}if(lv==='or'){o.push('||');i++;continue}
-      if(lv==='array'&&t[i+1]&&t[i+1].v==='('){var cl=match(t,i+1);o.push(arr(t,i+2,cl));i=cl+1;continue}
-      if(lv==='isset'||lv==='empty'){var cl=match(t,i+1);o.push((lv==='isset'?'__isset':'__empty')+'(function(){try{return '+conv(t,i+2,cl)+'}catch(e){return undefined}})');i=cl+1;continue}
-      if(lv==='php_eol'){o.push('"\\n"');i++;continue}
-      if(lv==='m_pi'){o.push('Math.PI');i++;continue}
-      if(t[i+1]&&t[i+1].v==='('){o.push(FUN[lv]?'f_'+lv:'__b('+JSON.stringify(lv)+')');i++;continue}
-      o.push('__c('+JSON.stringify(v)+')');i++;continue}
-    if(x.t==='op'){var v=x.v;
-      if(v==='['&&!prevVal()){var cl=match(t,i);o.push(arr(t,i+1,cl));i=cl+1;continue}
-      if(v==='.'){o.push('+""+');i++;continue}
-      if(v==='.='){o.push('+=""+');i++;continue}
-      if(v==='<>'){o.push('!=');i++;continue}
-      if(v==='@'){i++;continue}
-      if(v==='!'&&t[i+1]&&t[i+1].t==='id'&&t[i+1].v.toLowerCase()==='not'){i++;continue}
-      o.push(v);i++;continue}
-    i++}
-  return o.join(' ')}
+/* convert a token range into JS, with PHP rules for every operator */
+var BP={or:1,xor:2,and:3,'?':6,'??':7,'||':8,'&&':9,'|':10,'^':11,'&':12,'==':13,'!=':13,'<>':13,'===':13,'!==':13,'<=>':13,'<':14,'>':14,'<=':14,'>=':14,'.':15,'<<':16,'>>':16,'+':17,'-':17,'*':18,'/':18,'%':18,'**':21};
+var AS={'=':1,'+=':1,'-=':1,'*=':1,'/=':1,'.=':1,'%=':1,'**=':1,'??=':1,'|=':1,'&=':1,'^=':1},CAST={int:'i',integer:'i',float:'f',double:'f',string:'s',bool:'b',boolean:'b',array:'a'};
+function bad(m){return new Error('PHP Parse error: please check your code near brackets, quotes or semicolons.\n('+(m||'syntax')+')')}
+function conv(t,a,b){if(a>=b)return '';var amp='';if(t[a].t==='op'&&t[a].v==='&'){amp='&';a++}
+  var i=a;
+  function isOp(v){return i<b&&t[i].t==='op'&&t[i].v===v}
+  function opName(){if(i>=b)return '';var x=t[i];if(x.t==='op')return x.v;if(x.t==='id'){var l=x.v.toLowerCase();if(l==='and'||l==='or'||l==='xor')return l}return ''}
+  function args(p){return splitTop(t,p+1,match(t,p)).map(function(r){return conv(t,r[0],r[1])}).join(',')}
+  /* a variable with optional [ ] parts */
+  function lval(){var x=t[i++],L={v:'v_'+x.v,k:[]};
+    if(x.v==='GLOBALS'&&isOp('[')&&t[i+1]&&t[i+1].t==='str'){L.v='v_'+JSON.parse(t[i+1].v.replace(/^\((.*)\)$/,'$1'));GL[L.v]=1;i=match(t,i)+1}
+    while(isOp('[')){var c=match(t,i);L.k.push(c===i+1?'null':conv(t,i+1,c));i=c+1}return L}
+  function get(L){return L.k.reduce(function(p,k){return '__g('+p+','+k+')'},L.v)}
+  function set(L,f){return L.k.length?'(__st('+L.v+'='+'__ar('+L.v+'),['+L.k.join(',')+'],function(__o1){return '+f('__o1')+'}))':'('+L.v+'='+f(L.v)+')'}
+  function post(e){while(isOp('(')||isOp('[')){if(isOp('(')){e='__cf('+e+',__F)('+args(i)+')';i=match(t,i)+1}else{var c=match(t,i);e='__g('+e+','+conv(t,i+1,c)+')';i=c+1}}return e}
+  function prim(){if(i>=b)throw bad('expression ends early');var x=t[i];
+    if(x.t==='num'||x.t==='str'){i++;return x.t==='num'?String(+x.v):post(x.v)}
+    if(x.t==='var'){var L=lval(),o=opName();
+      if(AS[o]&&t[i].t==='op'){i++;if(isOp('&'))i++;var r=ex(4);
+        return o==='='?set(L,function(){return '__cp('+r+')'}):o==='??='?set(L,function(p){return '__nc('+p+',function(){return '+r+'})'}):set(L,function(p){return '__p('+JSON.stringify(o.slice(0,-1))+','+p+','+r+')'})}
+      if(o==='++'||o==='--'){i++;return '__fst('+get(L)+','+set(L,function(p){return '__inc('+p+','+(o==='++'?1:-1)+')'})+')'}
+      return post(get(L))}
+    if(x.t==='id'){var v=x.v,l=v.toLowerCase(),c;
+      if(l==='true'||l==='false'||l==='null'){i++;return l}
+      if(l==='print'){i++;return '(__o('+ex(4)+'),1)'}
+      if(l==='function'&&t[i+1]&&t[i+1].v==='('){c=match(t,i+1);var p=params(t,i+2,c),q=c+1;var use=[];if(t[q]&&t[q].t==='id'&&t[q].v.toLowerCase()==='use'){var u=match(t,q+1);for(var z=q+2;z<u;z++)if(t[z].t==='var')use.push('v_'+t[z].v);q=u+1}
+        while(t[q]&&t[q].v!=='{')q++;if(!t[q])throw bad('function');var e=match(t,q);i=e+1;return '(function('+p.js+'){'+body(t,q+1,e,p.names.concat(use))+'})'}
+      if(t[i+1]&&t[i+1].t==='op'&&t[i+1].v==='('){c=match(t,i+1);var s0=i+2;i=c+1;
+        if(l==='array')return post(arr(t,s0,c));
+        if(l==='isset'||l==='empty')return '('+splitTop(t,s0,c).map(function(r){return (l==='isset'?'__isset':'__empty')+'(function(){try{return '+conv(t,r[0],r[1])+'}catch(e){return undefined}})'}).join('&&')+')';
+        if(l==='unset'){var sv=i,ou=splitTop(t,s0,c).map(function(r){i=r[0];var L=lval();return L.k.length?'__un('+L.v+',['+L.k.join(',')+'])':'('+L.v+'=undefined)'});i=sv;return '('+ou.join(',')+')'}
+        return post((FUN[l]?'f_'+l:'__b('+JSON.stringify(l)+')')+'('+args(s0-1)+')')}
+      i++;if(l==='php_eol')return '"\\n"';if(l==='m_pi')return 'Math.PI';if(l==='php_int_max')return '9223372036854775807';
+      return '__c('+JSON.stringify(v)+')'}
+    if(x.v==='('){var c2=match(t,i);if(c2===i+2&&t[i+1].t==='id'&&CAST[t[i+1].v.toLowerCase()]){var k=CAST[t[i+1].v.toLowerCase()];i=c2+1;return '__cast("'+k+'",'+ex(20)+')'}
+      var e2=conv(t,i+1,c2);if(!e2)throw bad('( )');i=c2+1;return post('('+e2+')')}
+    if(x.v==='['){var c3=match(t,i),r3=arr(t,i+1,c3);i=c3+1;return post(r3)}
+    if(x.v==='!'){i++;return '(!__t('+ex(19)+'))'}
+    if(x.v==='-'||x.v==='+'){i++;return x.v==='-'?'__p("*",'+ex(20)+',-1)':'__p("+",0,'+ex(20)+')'}
+    if(x.v==='@'){i++;return ex(20)}
+    if(x.v==='++'||x.v==='--'){i++;if(i>=b||t[i].t!=='var')throw bad(x.v);var L2=lval();return set(L2,function(p){return '__inc('+p+','+(x.v==='++'?1:-1)+')'})}
+    throw bad('unexpected '+x.v)}
+  function ex(min){var l=prim();
+    while(i<b){var o=opName(),p=BP[o];if(!p||p<min)break;i++;
+      if(o==='?'){if(isOp(':')){i++;l='__el('+l+',function(){return '+ex(7)+'})';continue}var m=ex(4);if(!isOp(':'))throw bad('? :');i++;l='(__t('+l+')?'+m+':'+ex(7)+')';continue}
+      if(o==='??'){l='__nc('+l+',function(){return '+ex(7)+'})';continue}
+      var r=ex(o==='**'?p:p+1);
+      if(o==='&&'||o==='and')l='(__t('+l+')&&__t('+r+'))';else if(o==='||'||o==='or')l='(__t('+l+')||__t('+r+'))';else if(o==='xor')l='(__t('+l+')!==__t('+r+'))';
+      else if(o==='.')l='(__s('+l+')+__s('+r+'))';
+      else if(p===13||p===14)l='__q('+JSON.stringify(o)+','+l+','+r+')';
+      else l='__p('+JSON.stringify(o)+','+l+','+r+')'}
+    return l}
+  var R=ex(1);if(i<b)throw bad('unexpected '+t[i].v);return amp+R}
+var GL={},SW=[],SN=0;
+function params(t,a,b){var names=[];var js=splitTop(t,a,b).map(function(p){for(var k=p[0];k<p[1]&&t[k].t!=='var';k++);if(k>=p[1])throw bad('function ( )');names.push('v_'+t[k].v);return 'v_'+t[k].v+(t[k+1]&&k+1<p[1]&&t[k+1].v==='='?'='+conv(t,k+2,p[1]):'')}).join(',');return {js:js,names:names}}
+/* variables inside a function are local, as in PHP */
+function body(t,a,b,skip){var old=GL;GL={};var js=stmts(t,a,b),loc={};(js.match(/\bv_\w+/g)||[]).forEach(function(v){if(skip.indexOf(v)<0&&!GL[v])loc[v]=1});GL=old;var k=Object.keys(loc);return (k.length?'var '+k.join(',')+';':'')+js}
 function match(t,i){var open=t[i].v,close={'(':')','[':']','{':'}'}[open],d=0;for(var k=i;k<t.length;k++){if(t[k].v===open)d++;else if(t[k].v===close){d--;if(!d)return k}}throw new Error('PHP Parse error: missing "'+close+'"')}
 function findEnd(t,i,b){var d=0;for(var k=i;k<b;k++){var v=t[k].v;if(t[k].t==='op'){if('([{'.indexOf(v)>=0)d++;else if(')]}'.indexOf(v)>=0){if(!d)return k;d--}else if((v===';'||v===',')&&!d)return k}}return b}
 function arr(t,a,b){var items=[],i=a;while(i<b){var e=findEnd(t,i,b),arrow=-1,d=0;
@@ -936,21 +967,23 @@ function stmts(t,a,b){var o=[],i=a;
     if(x.t==='op'&&x.v===':'){o.push(':');i++;continue}
     if(x.t==='id'){var v=x.v.toLowerCase();
       if(v==='echo'||v==='print'){var e=findStmtEnd(t,i+1,b);var parts=splitTop(t,i+1,e);o.push(parts.map(function(p){return '__o('+conv(t,p[0],p[1])+');'}).join(''));i=e+1;continue}
-      if(v==='if'||v==='while'||v==='switch'){var cl=match(t,i+1);o.push(v+'('+conv(t,i+2,cl)+')');i=cl+1;continue}
-      if(v==='elseif'){var cl=match(t,i+1);o.push('else if('+conv(t,i+2,cl)+')');i=cl+1;continue}
+      if(v==='switch'){var cl=match(t,i+1),en=t[cl+1]&&t[cl+1].v==='{'?match(t,cl+1):b;SW.push([++SN,en]);o.push('switch((__w['+SN+']='+conv(t,i+2,cl)+',true))');i=cl+1;continue}
+      if(v==='if'||v==='while'){var cl=match(t,i+1);o.push(v+'(__t('+conv(t,i+2,cl)+'))');i=cl+1;continue}
+      if(v==='elseif'){var cl=match(t,i+1);o.push('else if(__t('+conv(t,i+2,cl)+'))');i=cl+1;continue}
       if(v==='else'||v==='do'){o.push(v+' ');i++;continue}
-      if(v==='for'){var cl=match(t,i+1);var p=[],s=i+2;for(var k=i+2;k<=cl;k++){if((t[k].v===';'&&depth(t,i+2,k)===0)||k===cl){p.push(convList(t,s,k));s=k+1}}o.push('for('+p.join(';')+')');i=cl+1;continue}
+      if(v==='for'){var cl=match(t,i+1);var p=[],s=i+2;for(var k=i+2;k<=cl;k++){if((t[k].v===';'&&depth(t,i+2,k)===0)||k===cl){p.push(convList(t,s,k));s=k+1}}if(p.length!==3)throw bad('for');o.push('for('+p[0]+';'+(p[1]?'__t('+p[1]+')':'')+';'+p[2]+')');i=cl+1;continue}
       if(v==='foreach'){var cl=match(t,i+1),as=-1;for(var k=i+2;k<cl;k++)if(t[k].t==='id'&&t[k].v.toLowerCase()==='as'){as=k;break}
         var src=conv(t,i+2,as),ar=-1;for(var k=as+1;k<cl;k++)if(t[k].v==='=>'){ar=k;break}
         var kv=ar>=0?'['+conv(t,as+1,ar)+','+conv(t,ar+1,cl).replace(/^&\s*/,'')+']':'[,'+conv(t,as+1,cl).replace(/^&\s*/,'')+']';
         o.push('for('+kv+' of __ent('+src+'))');i=cl+1;continue}
-      if(v==='case'){var e=i+1;while(e<b&&!(t[e].v===':'&&t[e].t==='op'))e++;o.push('case '+conv(t,i+1,e)+':');i=e+1;continue}
+      if(v==='case'){var e=i+1;while(e<b&&!(t[e].v===':'&&t[e].t==='op'))e++;while(SW.length&&SW[SW.length-1][1]<i)SW.pop();if(!SW.length)throw bad('case');o.push('case __q("==",__w['+SW[SW.length-1][0]+'],'+conv(t,i+1,e)+'):');i=e+1;continue}
       if(v==='default'&&t[i+1]&&t[i+1].v===':'){o.push('default:');i+=2;continue}
       if(v==='break'||v==='continue'){o.push(v+';');i++;if(t[i]&&t[i].t==='num')i++;continue}
       if(v==='return'){var e=findStmtEnd(t,i+1,b);o.push('return '+conv(t,i+1,e)+';');i=e+1;continue}
-      if(v==='global'||v==='static'){var e=findStmtEnd(t,i+1,b);if(v==='static'){var parts=splitTop(t,i+1,e);o.push(parts.map(function(p){return conv(t,p[0],p[1])+';'}).join(''))}i=e+1;continue}
-      if(v==='function'){var name=t[i+1].v.toLowerCase(),cl=match(t,i+2);var ps=splitTop(t,i+3,cl).map(function(p){return conv(t,p[0],p[1]).replace(/^&\s*/,'')});
-        o.push('function f_'+name+'('+ps.join(',')+')');i=cl+1;continue}
+      if(v==='global'||v==='static'){var e=findStmtEnd(t,i+1,b);splitTop(t,i+1,e).forEach(function(p){if(t[p[0]].t!=='var')return;var n='v_'+t[p[0]].v;GL[n]=1;if(v==='static'){var id=++SN;o.push('if(!__w['+id+']){__w['+id+']=1;'+conv(t,p[0],p[1])+';}')}});i=e+1;continue}
+      if(v==='const'){var e=findStmtEnd(t,i+1,b);o.push('__b("define")('+JSON.stringify(t[i+1].v)+','+conv(t,i+3,e)+');');i=e+1;continue}
+      if(v==='function'&&t[i+1]&&t[i+1].t==='id'){var name=t[i+1].v.toLowerCase(),cl=match(t,i+2),ps=params(t,i+3,cl),q=cl+1;while(t[q]&&t[q].v!=='{')q++;if(!t[q])throw bad('function');var en=match(t,q);
+        o.push('function f_'+name+'('+ps.js+'){'+body(t,q+1,en,ps.names)+'}');i=en+1;continue}
     }
     var e=findStmtEnd(t,i,b);o.push(conv(t,i,e)+';');i=e+1}
   return o.join('\n')}
@@ -960,14 +993,48 @@ function findStmtEnd(t,i,b){var d=0;for(var k=i;k<b;k++){var x=t[k];if(x.t==='op
 function splitTop(t,a,b){var r=[],s=a,d=0;for(var k=a;k<b;k++){var v=t[k].v;if(t[k].t==='op'){if('([{'.indexOf(v)>=0)d++;else if(')]}'.indexOf(v)>=0)d--;else if(v===','&&!d){r.push([s,k]);s=k+1}}}if(b>s)r.push([s,b]);return r}
 /* runtime */
 function num(x){return typeof x==='number'?x:typeof x==='boolean'?+x:x===null||x===undefined?0:parseFloat(x)||0}
-function str(x){if(x===true)return '1';if(x===false||x===null||x===undefined)return '';if(typeof x==='number'){if(!isFinite(x))return x>0?'INF':(isNaN(x)?'NAN':'-INF');return Number.isInteger(x)?String(x):String(parseFloat(x.toPrecision(14)))}if(typeof x==='object')return 'Array';return String(x)}
+function str(x){if(x===true)return '1';if(x===false||x===null||x===undefined)return '';if(typeof x==='number'){if(!isFinite(x))return x>0?'INF':(isNaN(x)?'NAN':'-INF');if(Number.isInteger(x)&&Math.abs(x)<9.3e18)return String(x);var z=String(parseFloat(x.toPrecision(14))),y=x!==0&&(Math.abs(x)>=1e15||Math.abs(x)<1e-4)?parseFloat(x.toPrecision(14)).toExponential():z;return y===z?z:y.replace(/^(-?\d)e/,'$1.0e').replace('e','E')}if(typeof x==='object')return 'Array';return String(x)}
 function PA(){}
 function isA(x){return x instanceof PA}
-function keys(a){if(a.__order)return a.__order.slice();return Object.keys(a).filter(function(k){return k!=='__order'}).map(function(k){return /^-?\d+$/.test(k)?+k:k})}
+function nat(a){return Object.keys(a).filter(function(k){return k!=='__order'}).map(function(k){return /^(0|-?[1-9]\d*)$/.test(k)?+k:k})}
+function ord(a,k){Object.defineProperty(a,'__order',{value:k,writable:true,configurable:true,enumerable:false})}
+function keys(a){var n=nat(a);if(!a.__order)return n;var r=a.__order.filter(function(k){return Object.prototype.hasOwnProperty.call(a,k)});n.forEach(function(k){if(r.indexOf(k)<0)r.push(k)});return r}
+function put(a,k,v){if(Object.prototype.hasOwnProperty.call(a,k)){a[k]=v;return v}var o=keys(a);a[k]=v;if(a.__order||(o.length&&typeof k==='number')){o.push(k);var n=nat(a);if(a.__order||n.some(function(x,i){return x!==o[i]}))ord(a,o)}return v}
+function key(k){if(k===null||k===undefined)return '';if(typeof k==='boolean')return +k;if(typeof k==='number')return Math.trunc(k);k=String(k);return /^(0|-?[1-9]\d*)$/.test(k)?+k:k}
+function copy(x){if(!isA(x))return x;var a=new PA();keys(x).forEach(function(k){a[k]=copy(x[k])});ord(a,keys(x));return a}
+function truth(x){return isA(x)?keys(x).length>0:!(!x||x==='0')}
+function isNum(s){return typeof s==='string'&&/^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/.test(s)}
+function tname(x){return isA(x)?'array':typeof x==='number'?(Number.isInteger(x)?'int':'float'):typeof x==='boolean'?'bool':x===null||x===undefined?'null':'string'}
+function lead(x){return /^\s*[+-]?(\d+\.?\d*|\.\d+)/.test(x)}
+function arith(o,a,b){if(o==='.')return str(a)+str(b);
+  if(isA(a)&&isA(b)&&o==='+'){var r=copy(a);keys(b).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(r,k))put(r,k,b[k])});return r}
+  if([a,b].some(function(x){return isA(x)||(typeof x==='string'&&!lead(x))}))throw new Error('Unsupported operand types: '+tname(a)+' '+o+' '+tname(b));
+  [a,b].forEach(function(x){if(typeof x==='string'&&!isNum(x))O.push('<br>\n<b>Warning</b>: A non-numeric value encountered<br>\n')});
+  a=num(a);b=num(b);var r;
+  switch(o){case '+':r=a+b;break;case '-':r=a-b;break;case '*':r=a*b;break;case '**':r=Math.pow(a,b);break;
+    case '/':if(b===0)throw new Error('Division by zero');r=a/b;break;
+    case '%':a=Math.trunc(a);b=Math.trunc(b);if(b===0)throw new Error('Modulo by zero');r=a%b;break;
+    case '|':r=a|b;break;case '&':r=a&b;break;case '^':r=a^b;break;case '<<':r=a*Math.pow(2,b);break;case '>>':r=Math.floor(a/Math.pow(2,b));break}
+  return r===0?0:r}
+function comp(a,b){if(a===undefined)a=null;if(b===undefined)b=null;
+  if(typeof a==='boolean'||typeof b==='boolean'||(a===null&&typeof b!=='string')||(b===null&&typeof a!=='string'))return truth(a)-truth(b);
+  if(isA(a)&&isA(b)){var x=keys(a),y=keys(b);if(x.length!==y.length)return x.length-y.length;for(var i=0;i<x.length;i++){if(!Object.prototype.hasOwnProperty.call(b,x[i]))return 1;var c=comp(a[x[i]],b[x[i]]);if(c)return c}return 0}
+  if(isA(a))return 1;if(isA(b))return -1;if(a===null)a='';if(b===null)b='';
+  if((typeof a==='number'||isNum(a))&&(typeof b==='number'||isNum(b))){a=num(a);b=num(b);return a<b?-1:a>b?1:a===b?0:NaN}
+  a=str(a);b=str(b);return a<b?-1:a>b?1:0}
+function same(a,b){if(a===undefined)a=null;if(b===undefined)b=null;if(isA(a)&&isA(b)){var x=keys(a),y=keys(b);return x.length===y.length&&x.every(function(k,i){return k===y[i]&&same(a[k],b[k])})}return a===b}
+function test(o,a,b){if(o==='===')return same(a,b);if(o==='!==')return !same(a,b);var c=comp(a,b);
+  switch(o){case '==':return c===0;case '!=':case '<>':return c!==0;case '<':return c<0;case '>':return c>0;case '<=':return c<=0;case '>=':return c>=0;default:return c<0?-1:c>0?1:0}}
+function inc(x,d){if(x===null||x===undefined)return d>0?1:null;if(typeof x==='number')return x+d;if(typeof x==='boolean'||isA(x))return x;if(isNum(x))return num(x)+d;if(d<0)return x;if(x==='')return '1';
+  var i=x.length-1,r='';for(;i>=0;i--){var c=x[i];if(c==='z'){r='a'+r}else if(c==='Z'){r='A'+r}else if(c==='9'){r='0'+r}else if(/[a-yA-Y0-8]/.test(c))return x.slice(0,i)+String.fromCharCode(c.charCodeAt(0)+1)+r;else return x.slice(0,i+1)+r}
+  return (x[0]==='z'?'a':x[0]==='Z'?'A':'1')+r}
+function getk(a,k){if(a===null||a===undefined||typeof a==='number'||typeof a==='boolean')return null;k=key(k);if(typeof a==='string'){k=num(k);return k<0?a[a.length+k]:a[k]}return Object.prototype.hasOwnProperty.call(a,k)?a[k]:undefined}
+function setk(a,ks,f){for(var i=0;i<ks.length-1;i++){var k=ks[i]===null?nextKey(a):key(ks[i]);if(!isA(a[k]))put(a,k,new PA());a=a[k]}var l=ks[ks.length-1];l=l===null?nextKey(a):key(l);return put(a,l,f(Object.prototype.hasOwnProperty.call(a,l)?a[l]:null))}
+function cast(k,x){return k==='i'?Math.trunc(isA(x)?+truth(x):num(x)):k==='f'?num(x):k==='s'?str(x):k==='b'?truth(x):isA(x)?copy(x):x===null||x===undefined?new PA():fromList([x])}
 function nextKey(a){var m=-1;keys(a).forEach(function(k){if(typeof k==='number'&&k>m)m=k});return m+1}
 function printR(x,ind){if(!isA(x))return str(x);ind=ind||'';var s='Array\n'+ind+'(\n';keys(x).forEach(function(k){s+=ind+'    ['+k+'] => '+printR(x[k],ind+'        ')+'\n'});return s+ind+')\n'}
 function varDump(x,ind){ind=ind||'';if(isA(x)){var ks=keys(x),s='array('+ks.length+') {\n';ks.forEach(function(k){s+=ind+'  ['+(typeof k==='number'?k:'"'+k+'"')+']=>\n'+ind+'  '+varDump(x[k],ind+'  ')});return s+ind+'}\n'}
-  if(typeof x==='number')return (Number.isInteger(x)?'int(':'float(')+str(x)+')\n';if(typeof x==='boolean')return 'bool('+x+')\n';if(x===null||x===undefined)return 'NULL\n';return 'string('+String(x).length+') "'+x+'"\n'}
+  if(typeof x==='number')return (Number.isInteger(x)?'int(':'float(')+(Number.isInteger(x)?str(x):String(x))+')\n';if(typeof x==='boolean')return 'bool('+x+')\n';if(x===null||x===undefined)return 'NULL\n';return 'string('+String(x).length+') "'+x+'"\n'}
 function vals(a){return keys(a).map(function(k){return a[k]})}
 function fromList(l){var a=new PA();l.forEach(function(v,i){a[i]=v});return a}
 var B={
@@ -980,8 +1047,8 @@ substr:function(s,a,l){s=str(s);a=num(a);if(a<0)a=Math.max(0,s.length+a);if(l===
 str_replace:function(a,b,s){return str(s).split(str(a)).join(str(b))},trim:function(s){return str(s).trim()},ltrim:function(s){return str(s).replace(/^\s+/,'')},rtrim:function(s){return str(s).replace(/\s+$/,'')},
 strcmp:function(a,b){a=str(a);b=str(b);return a<b?-1:a>b?1:0},nl2br:function(s){return str(s).replace(/\n/g,'<br />\n')},
 abs:function(x){return Math.abs(num(x))},sqrt:function(x){return Math.sqrt(num(x))},pow:function(a,b){return Math.pow(num(a),num(b))},
-max:function(){var a=arguments.length===1&&isA(arguments[0])?vals(arguments[0]):[].slice.call(arguments);return a.reduce(function(p,c){return num(c)>num(p)?c:p})},
-min:function(){var a=arguments.length===1&&isA(arguments[0])?vals(arguments[0]):[].slice.call(arguments);return a.reduce(function(p,c){return num(c)<num(p)?c:p})},
+max:function(){var a=arguments.length===1&&isA(arguments[0])?vals(arguments[0]):[].slice.call(arguments);return a.reduce(function(p,c){return comp(c,p)>0?c:p})},
+min:function(){var a=arguments.length===1&&isA(arguments[0])?vals(arguments[0]):[].slice.call(arguments);return a.reduce(function(p,c){return comp(c,p)<0?c:p})},
 round:function(x,p){p=num(p||0);var m=Math.pow(10,p);return Math.round(num(x)*m)/m},floor:function(x){return Math.floor(num(x))},ceil:function(x){return Math.ceil(num(x))},
 intdiv:function(a,b){return Math.trunc(num(a)/num(b))},fmod:function(a,b){return num(a)%num(b)},pi:function(){return Math.PI},
 rand:function(a,b){if(a===undefined){a=0;b=2147483647}return Math.floor(Math.random()*(num(b)-num(a)+1))+num(a)},mt_rand:function(a,b){return B.rand(a,b)},
@@ -989,20 +1056,20 @@ intval:function(x){return Math.trunc(num(x))},floatval:function(x){return num(x)
 is_numeric:function(x){return typeof x==='number'||(typeof x==='string'&&x.trim()!==''&&!isNaN(x))},is_array:function(x){return isA(x)},is_string:function(x){return typeof x==='string'},is_int:function(x){return typeof x==='number'&&Number.isInteger(x)},
 gettype:function(x){return isA(x)?'array':typeof x==='number'?(Number.isInteger(x)?'integer':'double'):typeof x==='boolean'?'boolean':x===null||x===undefined?'NULL':'string'},
 number_format:function(x,d){d=num(d||0);return num(x).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')},
-print_r:function(x,r){var s=printR(x);if(r)return s;O.push(s);return true},var_dump:function(x){O.push(varDump(x))},
+print_r:function(x,r){var s=printR(x);if(r)return s;O.push(s);return true},var_dump:function(){[].forEach.call(arguments,function(x){O.push(varDump(x))})},
 implode:function(g,a){if(isA(g)){var t=g;g=a;a=t}return vals(a).map(str).join(str(g))},join:function(g,a){return B.implode(g,a)},explode:function(d,s){return fromList(str(s).split(str(d)))},
 str_split:function(s,n){n=num(n||1);var r=[];s=str(s);for(var i=0;i<s.length;i+=n)r.push(s.substr(i,n));return fromList(r)},
 array_sum:function(a){return vals(a).reduce(function(p,c){return p+num(c)},0)},array_product:function(a){return vals(a).reduce(function(p,c){return p*num(c)},1)},
-in_array:function(v,a){return vals(a).some(function(x){return x==v})},array_search:function(v,a){var k=keys(a).filter(function(k){return a[k]==v});return k.length?k[0]:false},
+in_array:function(v,a){return vals(a).some(function(x){return comp(x,v)===0})},array_search:function(v,a){var k=keys(a).filter(function(k){return comp(a[k],v)===0});return k.length?k[0]:false},
 array_keys:function(a){return fromList(keys(a))},array_values:function(a){return fromList(vals(a))},array_reverse:function(a){return fromList(vals(a).reverse())},
 array_merge:function(){var r=[];[].forEach.call(arguments,function(a){r=r.concat(vals(a))});return fromList(r)},
 array_unique:function(a){var s=[];vals(a).forEach(function(v){if(s.indexOf(v)<0)s.push(v)});return fromList(s)},
 array_slice:function(a,o,l){var v=vals(a);return fromList(l===undefined?v.slice(num(o)):v.slice(num(o),num(o)+num(l)))},
 array_key_exists:function(k,a){return Object.prototype.hasOwnProperty.call(a,k)},
 array_pop:function(a){var k=keys(a);if(!k.length)return null;var v=a[k[k.length-1]];delete a[k[k.length-1]];return v},
-array_shift:function(a){var v=vals(a),f=v.shift();keys(a).forEach(function(k){delete a[k]});v.forEach(function(x,i){a[i]=x});return f},
+array_shift:function(a){var v=vals(a),f=v.shift();re(a,v);return f},
 array_push:function(a){for(var i=1;i<arguments.length;i++)a[nextKey(a)]=arguments[i];return keys(a).length},
-array_unshift:function(a){var v=[].slice.call(arguments,1).concat(vals(a));keys(a).forEach(function(k){delete a[k]});v.forEach(function(x,i){a[i]=x});return v.length},
+array_unshift:function(a){var v=[].slice.call(arguments,1).concat(vals(a));re(a,v);return v.length},
 range:function(a,b,s){s=num(s||1);var r=[];a=num(a);b=num(b);if(a<=b)for(var i=a;i<=b;i+=s)r.push(i);else for(var i=a;i>=b;i-=s)r.push(i);return fromList(r)},
 sort:function(a){var v=vals(a).sort(cmp);re(a,v);return true},rsort:function(a){var v=vals(a).sort(cmp).reverse();re(a,v);return true},
 asort:function(a){ks(a,function(x,y){return cmp(a[x],a[y])})},arsort:function(a){ks(a,function(x,y){return cmp(a[y],a[x])})},
@@ -1014,13 +1081,13 @@ chr:function(n){return String.fromCharCode(num(n))},ord:function(s){return str(s
 md5:function(){throw new Error('md5() is not available in this editor')}
 };
 ['mysqli_connect','mysql_connect','mysqli_query','mysqli_fetch_assoc','mysqli_close','mysqli_select_db','mysqli_fetch_array','mysqli_num_rows','mysqli_error','mysqli_connect_error'].forEach(function(f){B[f]=function(){throw new Error(f+'() needs a MySQL server. Use the SQL tab to practise database queries.')}});
-function cmp(a,b){if(typeof a==='number'&&typeof b==='number')return a-b;if(!isNaN(a)&&!isNaN(b)&&a!==''&&b!=='')return num(a)-num(b);return str(a)<str(b)?-1:str(a)>str(b)?1:0}
-function re(a,v){keys(a).forEach(function(k){delete a[k]});v.forEach(function(x,i){a[i]=x})}
+function cmp(a,b){return comp(a,b)}
+function re(a,v){keys(a).forEach(function(k){delete a[k]});delete a.__order;v.forEach(function(x,i){a[i]=x})}
 function ks(a,f){var k=keys(a).sort(f),v=k.map(function(x){return a[x]});k.forEach(function(x){delete a[x]});var b={};k.forEach(function(x,i){b[x]=v[i]});
   /* object keeps integer keys first, so store in order using string keys when needed */
-  k.forEach(function(x,i){a[x]=v[i]});Object.defineProperty(a,'__order',{value:k,writable:true,configurable:true,enumerable:false});return true}
+  k.forEach(function(x,i){a[x]=v[i]});ord(a,k);return true}
 var O=[],C={};
-function run(src){O=[];C={};FUN={};
+function run(src){O=[];C={};FUN={};GL={};SW=[];SN=0;
   /* split HTML and PHP */
   var js=[],i=0;
   while(i<src.length){var s=src.indexOf('<?php',i),s2=src.indexOf('<?=',i);var st=s<0?s2:(s2<0?s:Math.min(s,s2));
@@ -1033,18 +1100,21 @@ function run(src){O=[];C={};FUN={};
     i=e<0?src.length:e+2;if(src[i]==='\n')i++}
   /* collect all variables */
   var vs={};(src.match(/\$[A-Za-z_]\w*/g)||[]).forEach(function(v){if(v!=='$this')vs['v_'+v.slice(1)]=1});
-  var code=(Object.keys(vs).length?'var '+Object.keys(vs).join(',')+';\n':'')+js.join('\n');
+  var fs='{'+Object.keys(FUN).map(function(n){return JSON.stringify(n)+':f_'+n}).join(',')+'}';var code='var __F='+fs+';\n'+(Object.keys(vs).length?'var '+Object.keys(vs).join(',')+';\n':'')+js.join('\n');
   var steps=0;code=code.replace(/\b(for|while)\s*\(/g,function(m){return m}).replace(/\)\s*\{/g,function(m){return m});
-  var f;try{f=new Function('__o','__s','__A','__push','__ent','__b','__c','__isset','__empty',code)}catch(e){throw new Error('PHP Parse error: please check your code near brackets, quotes or semicolons.\n('+e.message+')')}
+  var f;try{f=new Function('__o','__s','__A','__push','__ent','__b','__c','__isset','__empty','__p','__q','__t','__inc','__g','__st','__ar','__un','__cp','__cf','__cast','__nc','__el','__fst','__w',code)}catch(e){throw new Error('PHP Parse error: please check your code near brackets, quotes or semicolons.\n('+e.message+')')}
   var t0=Date.now();
   f(function(x){O.push(str(x));if(Date.now()-t0>3000)throw new Error('Program is taking too long (endless loop?).')},str,
-    function(items){var a=new PA(),n=0;items.forEach(function(it){var k=it[0];if(k===null){k=nextKey(a)}else if(typeof k==='string'&&/^-?\d+$/.test(k))k=+k;a[k]=it[1]});return a},
+    function(items){var a=new PA(),n=0;items.forEach(function(it){var k=it[0];if(k===null){k=nextKey(a)}else k=key(k);put(a,k,copy(it[1]))});return a},
     function(a,v){a[nextKey(a)]=v;return v},
-    function(a){if(!isA(a))throw new Error('foreach() argument must be of type array');var k=a.__order||keys(a);return k.filter(function(x){return x!=='__order'}).map(function(x){return [x,a[x]]})},
+    function(a){if(!isA(a))throw new Error('foreach() argument must be of type array');return keys(a).map(function(x){return [x,a[x]]})},
     function(n){if(B[n])return B[n];throw new Error('Call to undefined function '+n+'()')},
     function(n){if(n in C)return C[n];return n},
     function(g){var v=g();return v!==undefined&&v!==null},
-    function(g){var v=g();return !v||v==='0'||(isA(v)&&!keys(v).length)});
+    function(g){var v=g();return !truth(v)},
+    arith,test,truth,inc,getk,setk,function(a){return isA(a)?a:new PA()},function(a,ks){for(var i=0;i<ks.length-1;i++){if(!isA(a))return;a=a[key(ks[i])]}if(isA(a))delete a[key(ks[ks.length-1])]},copy,
+    function(g,F){if(typeof g==='function')return g;var n=str(g).toLowerCase();if(F[n])return F[n];if(B[n])return B[n];throw new Error('Call to undefined function '+n+'()')},
+    cast,function(v,f){return v===null||v===undefined?f():v},function(v,f){return truth(v)?v:f()},function(a){return a},{});
   return O.join('')}
 return {run:run}})();
 </script>
