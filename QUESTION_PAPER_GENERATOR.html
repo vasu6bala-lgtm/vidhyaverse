@@ -514,7 +514,7 @@ html body .top a.vhp{display:inline-flex;align-items:center;gap:7px;height:38px;
 #vfh{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;width:56px;height:56px}@media screen{body:not(.pvw){padding-bottom:84px}}body.pvw #vfh,body.akp #vfh{display:none}@media print{#vfh{display:none!important}}</style>
 <div class="ui">
   <div class="card">
-    <p class="intro">Make a revision question paper from the textbook book-back questions. Every press of <b>New Paper</b> gives a different paper.</p>
+    <p class="intro">Make a revision question paper from public exam and book-back questions. Every press of <b>New Paper</b> gives a different paper.</p>
     <section class="stp"><h2><span class="sn">1</span>Paper Details</h2> 
       <div class="menu"><label>Class<select id="mCls"><option value="12">Class 12</option><option value="11">Class 11</option></select></label><label>Subject<select id="mSubj"><option value="CS">Computer Science</option><option value="CA">Computer Applications</option></select></label></div>
       <div class="row"><span class="lab">Medium</span><div class="seg" id="sMed"><button data-v="EM">English</button><button data-v="TM">Tamil</button><button data-v="BI">Tamil + English</button></div></div>
@@ -550,7 +550,7 @@ html body .top a.vhp{display:inline-flex;align-items:center;gap:7px;height:38px;
     <div class="acts fitb clr"><button class="b4" id="bClr" type="button">✕ Clear All</button></div>
     </section>
     <div class="msg" id="msg"></div>
-    <p class="ver">Generator version: 30 Dec 2026 · v47</p>
+    <p class="ver">Generator version: 31 Dec 2026 · v51</p>
 
 <style id="akbig">/* Question Paper Generator: small, neat words (screen only; the printed paper is not changed) */
 @media screen{
@@ -1866,24 +1866,24 @@ function now(z){var s=window.vvSt(),k=s.cls==='11'?[]:window.vvOneKey(z||0);retu
 function same(a,b){return !!a&&!!b&&JSON.stringify([a.t,a.med,a.q])===JSON.stringify([b.t,b.med,b.q])}
 function clr(){a8=up8=false;S.key=null;S.ans=[];shown=false;S.fl=[];S.rd=0;edit=false;V.hidden=true;VS.innerHTML='';M.k='';M.s='';save()}
 /* 8 random sets */
-var s8=true,a8=false;function sd8(){S.r8=S.r8||{};return S.r8[S.sub]=S.sub==='CA'?20272:20271}
-function use8(n){var R=window.vvSet8(S.sub,S.med,sd8(),n);use({id:0,t:'Class 12 • '+S.sub+' • Set '+(n+1),med:S.med,q:R.key,s8:n+1,sd:sd8()});S.key.s8=n+1;S.key.sd=sd8();s8=true;a8=false;save()}
+var s8=false,a8=false;function sd8(){S.r8=S.r8||{};return S.r8[S.sub]=S.sub==='CA'?20272:20271}
+function use8(n){var R=window.vvSet8(S.sub,S.med,sd8(),n);use({id:0,t:'Class 12 • '+S.sub+' • Set '+(n+1),med:S.med,q:R.key,s8:n+1,sd:sd8()});S.key.s8=n+1;S.key.sd=sd8();s8=false;a8=false;save()}
 var up8=false;function ok8(){return up8||shown&&S.ans.some(function(v){return v>=0})}
-function b8(){return btn('ans8',a8&&ok8()?'Hide answers':'Show answers','',!ok8()||work)}
-function l8(){var K=S.key;return K&&a8&&ok8()?'<p class="o8a">'+(K.s8?'Set '+K.s8+' answers: ':'Answers: ')+K.q.map(function(x){return x[0]+') '+(x[1]>=0?letter(x[1])+(x[2]>=0?' or '+LE[x[2]]:''):'—')}).join(' &nbsp; ')+'</p>':''}
-function html8(){var K=S.key,on=K&&K.s8&&K.sd===sd8()?K.s8:0,h='<div class="oc"><b class="ott">One mark question sets</b><div class="osrc">10 sets • 15 questions each • no question is repeated</div><div class="o8"><select id="omc10" aria-label="Select set"'+(work?' disabled':'')+'><option value="">Select Set</option>';
+function b8(){return btn('ans8',a8&&ok8()?'✓ Hide Answer':'✓ Show Answer','',!ok8()||work)}
+function l8(){var K=S.key;return K&&a8&&ok8()?'<p class="o8a">'+(K.s8?'Set '+K.s8+' answers: ':'Answers: ')+K.q.map(function(x){return '<span>'+x[0]+') '+(x[1]>=0?letter(x[1])+(x[2]>=0?' or '+LE[x[2]]:''):'—')+'</span>'}).join(' ')+'</p>':''}
+function html8(){var K=S.key,on=K&&K.s8&&K.sd===sd8()?K.s8:0,h='<div class="o8t"><b class="ott">One mark question sets</b><div class="osrc">10 sets • 15 questions each • no question is repeated</div><div class="o8"><select id="omc10" aria-label="Select set"'+(work?' disabled':'')+'><option value="">Select Set</option>';
  for(var i=1;i<11;i++)h+='<option value="'+i+'"'+(on===i?' selected':'')+'>Set '+i+'</option>';
  h+='</select>';
- h+='</div><div class="oa">'+(K&&K.s8?btn('hid8',s8?'Hide questions':'Show questions','')+b8()+btn('prt8','🖨 Print Set '+K.s8,''):'')+'</div>'+(K&&K.s8?'<div class="oa o8u">'+btn('upa','⬆ Upload answer script of Set '+K.s8,'gs',work)+'</div><p class="on">Upload the photo or PDF. It is checked with the Set '+K.s8+' answer key and the mark is shown.</p>':'');
- if(K&&K.s8){h+=l8();if(s8)h+='<div class="paper o8q">'+window.vvSet8(S.sub,K.med,K.sd,K.s8-1).html+'</div>'}
+ h+='</div>'+(K&&K.s8?'<p class="on">'+(s8?'Give the questions to the students. Then tap Get Answer Script.':'Set '+K.s8+' is ready. Tap Get Question Paper to see the questions.')+'</p>':'');
  return h+'</div>'}
+function qs8(){var K=S.key;return K&&K.s8&&s8?'<div class="oc" id="omq8" tabindex="-1"><b class="ott">Set '+K.s8+' question paper</b><div class="oa">'+btn('prt8','🖨 Print Set '+K.s8,'')+btn('hid8','Hide questions','')+'</div><div class="paper o8q">'+window.vvSet8(S.sub,K.med,K.sd,K.s8-1).html+'</div></div>':''}
 function prt8(){var K=S.key,ta=K.med!=='EM',P=$('om8P');if(!P){P=document.createElement('div');P.id='om8P';document.body.appendChild(P)}
  var sj=S.sub==='CA'?['Computer Applications','கணினி பயன்பாடுகள்']:['Computer Science','கணினி அறிவியல்'];
  P.innerHTML='<table class="t8"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="paper"><div class="h8"><b>'+(ta?'ஒரு மதிப்பெண் தேர்வு':'One Mark Test')+' – Set '+K.s8+'</b><br>'+(ta?'12ஆம் வகுப்பு • '+sj[1]:'Class 12 • '+sj[0])+'<div class="r8"><span>'+(ta?'பெயர்':'Name')+': ______________________</span><span>'+(ta?'மதிப்பெண்':'Marks')+': ____ / 15</span></div></div>'+window.vvSet8(S.sub,K.med,K.sd,K.s8-1).html+'</div></td></tr></tbody></table>';
  var st8=$('om8pg');if(!st8){st8=document.createElement('style');st8.id='om8pg'}st8.textContent='@page{size:A4 portrait;margin:0}';document.body.appendChild(st8);document.body.classList.add('om8p');
  var off=function(){document.body.classList.remove('om8p');if(st8.parentNode)st8.remove();window.removeEventListener('afterprint',off);document.removeEventListener('pointerdown',off,true)};
  window.addEventListener('afterprint',off);setTimeout(function(){window.print();setTimeout(function(){document.addEventListener('pointerdown',off,true)},300)},80)}
-document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='omc10')return;if(work||!t.value||(S.ans.some(function(v){return v>=0})&&!confirm('The answers on the screen now will be cleared. Continue?'))){draw();return}use8(+t.value-1);M.k='';draw()});
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='omc10')return;if(work||(S.ans.some(function(v){return v>=0})&&!confirm('The answers on the screen now will be cleared. Continue?'))){draw();return}if(!t.value){if(S.key&&S.key.s8)clr();save();draw();return}use8(+t.value-1);M.k='';draw()});
 function kid(k){return [S.sub,k.med,JSON.stringify(k.q.map(function(x){return [x[0],x[1],x[4]]}))].join('|')}
 function use(k){a8=up8=false;if(k.q.length){k.id=kid(k);k.sub=S.sub;var had=(S.keys||{})[k.id];if(had)k=JSON.parse(JSON.stringify(had))}S.med=k.med;V.hidden=true;VS.innerHTML='';M.s='';edit=!k.q.length;if(!k.q.length){k.own=1;for(var i=1;i<=15;i++)k.q.push([i,-1,-1,0,[]])}S.key=k;S.ans=[];shown=false;S.fl=[];S.rd=0;save()}
 function good(x,a){return x[1]>=0&&a>=0&&(a===x[1]||a===x[2])}
@@ -1959,26 +1959,29 @@ function draw(){var K=S.key,q=K?K.q:[],done=q.filter(function(x,i){return S.ans[
  var h='<div class="oh"><div><h2>One Mark Correction<small>ஒரு மதிப்பெண் திருத்தம்</small></h2>'+(K&&!edit?'<span class="osc" aria-live="polite">'+marks(S.ans,q)+' / '+q.length+'</span>':'')+'<button type="button" class="ox" data-x="close" aria-label="Close">✕</button></div></div><div class="ob">';
  h+='<div class="oc"><div class="osl">'+sel('omcC','Class','12',[['12','Class 12']])+sel('omcJ','Subject',S.sub,[['CS','Computer Science'],['CA','Computer Applications']])+sel('omcM','Medium',S.med,[['EM','English'],['TM','Tamil'],['BI','Tamil + English']])+'</div>';
  h+='<label style="margin-top:10px">Student name / Roll no.<input type="text" id="omcS" maxlength="60" autocomplete="off" value="'+esc(S.name)+'"></label>';
- h+='<div class="og4">'+btn('upq','⬆ Get Question Paper','go',work)+btn('upa','⬆ Get Answer Script','gs',work||!K||miss===q.length||edit)+btn('show','★ Show Mark','sm',work||!K||edit||!done)+btn('clear','Clear','cl',work)+btn('close','Close','')+'</div>';
- h+='<p class="om" data-m="k" role="status">'+esc(M.k)+'</p><p class="om" data-m="s" role="status">'+esc(M.s)+'</p>';
- if(!K&&!work)h+='<p class="on">First choose the subject and medium. Then tap a set below, or get your own question paper. After that, get the answer script.</p>';
- h+='</div>';
  h+=html8();
+ h+='<div class="og4">'+btn('upq','⬆ Get Question Paper','go',work)+btn('upa','⬆ Get Answer Script','gs',work||!K||miss===q.length||edit)+b8()+btn('show','★ Show Score','sm',work||!K||edit||!done)+'</div>'+l8();
+ h+='<p class="om" data-m="k" role="status">'+esc(M.k)+'</p><p class="om" data-m="s" role="status">'+esc(M.s)+'</p>';
+ if(!K&&!work)h+='<p class="on">First choose the subject and medium. Then select a set, or get your own question paper. After that, get the answer script.</p>';
+ h+='</div>';
+ h+=qs8();
  var fk=nums(function(x){return x[3]&&x[1]>=0}),al=nums(function(x){return x[2]>=0});
- h+='<div class="oc"><b class="ott">Answer key'+(K?' • '+q.length+' questions':'')+'</b>'+(K?'<div class="osrc">'+(K.s8?'One mark question set '+K.s8:K.own?'My own key':K.up?'From the uploaded question paper':'From the Question Paper Generator')+'</div>':'');
+ var h0=h;h='<div class="oc"><b class="ott">Answer key'+(K?' • '+q.length+' questions':'')+'</b>'+(K?'<div class="osrc">'+(K.s8?'One mark question set '+K.s8:K.own?'My own key':K.up?'From the uploaded question paper':'From the Question Paper Generator')+'</div>':'');
  if(edit)h+='<label style="margin-top:8px">No. of Questions<input type="number" id="omcN" min="1" max="100" inputmode="numeric" value="'+q.length+'"></label><p class="on">Tap the correct answer for each question, then tap Key ready.</p>';
  else{if(miss)h+='<p class="on">No answer in the key for Q '+nums(function(x){return x[1]<0})+'. Tap Edit key to add.</p>';
   if(fk)h+='<p class="on">Please check the key for Q '+fk+'.</p>';
   if(al)h+='<p class="on">Q '+al+': the option order differs in Tamil and English, so both letters are accepted. Please check these.</p>'}
  h+='<div class="oa">'+(K?btn('edit',edit?'✓ Key ready':'✎ Edit key',edit?'go':'',work):btn('own','✎ Type my own key','',work))+(cur.q.length&&nset()>1?'123'.slice(0,nset()).split('').map(function(c,i){return btn('use'+i,'Generator paper: Set '+c,'',work)}).join(''):cur.q.length&&!(K&&same(K,cur))?btn('use','Use the paper from the generator','',work):'')+'</div></div>';
+ var kc=h,kl=K&&K.s8&&!edit;h=h0+(kl?'':kc);
  if(!edit)h+='<div id="omcV"></div>';
  if(K){var un=S.rd?nums(function(x){return !(S.ans[q.indexOf(x)]>=0)}):'',ck=nums(function(x){return S.fl[q.indexOf(x)]});
  h+='<div class="oc">'+(edit?'':'<b class="ott">Answers</b>'+(ck?'<p class="on">Yellow: not sure. Check with the photo and tap the right letter – Q '+ck+'</p>':'')+(un?'<p class="on">Not read – Q '+un+'. Look at the photo and tap.</p>':''));
  q.forEach(function(x,i){var a=S.ans[i];h+='<div class="oq"><b>'+x[0]+'</b>';for(var j=0;j<4;j++){var c=edit?(x[1]===j?'k':''):a>=0&&x[1]>=0?(j===a?(S.fl[i]?'u':good(x,a)?'r':'w'):j===x[1]?'c':''):a===j?'k':'';h+='<button type="button" data-q="'+i+'" data-o="'+j+'" class="'+c+'" aria-pressed="'+(edit?x[1]===j:a===j)+'">'+letter(j)+'</button>'}
   h+='<i style="color:'+(good(x,a)?'#15803d':'#b91c1c')+'">'+(!edit&&a>=0&&x[1]>=0?(good(x,a)?'✓':'✗'):'')+'</i></div>'});
- if(!edit)h+='<div class="oa">'+btn('show','★ Show Mark','sm',!done||work)+'</div>'+(shown&&done?result(ck||un)+'<div class="oa">'+b8()+'</div>'+l8():'')+'<div class="oa">'+btn('next','Save &amp; next student','go',!done||work)+'</div>';
+ if(!edit)h+='<div class="oa">'+b8()+btn('show','★ Show Score','sm',!done||work)+'</div>'+(shown&&done?l8()+result(ck||un):'')+'<div class="oa">'+btn('next','Save &amp; next student','go',!done||work)+'</div>';
  h+='</div>'}
  if(!edit&&S.list.length){h+='<div class="oc"><b class="ott">Marks list • '+S.list.length+'</b><table>'+S.list.map(function(s,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(s.n)+'</td><td>'+s.m+' / '+s.t+'</td><td><button type="button" data-d="'+i+'" aria-label="Remove '+esc(s.n)+'">✕</button></td></tr>'}).join('')+'</table><div class="oa">'+btn('miss',mmOn?'Hide most missed':'📊 Most missed questions','gs')+btn('copy','Copy list','')+btn('wipe','Clear list','cl')+'</div>'+(mmOn?mmHtml():'')+'</div>'}
+ if(kl)h+=kc;h+='<div class="oa oend">'+btn('clear','Clear','cl',work)+btn('close','Close','')+'</div>';
  var y=W.scrollTop,vy=VS.scrollTop,vx=VS.scrollLeft;W.innerHTML=h+'</div>';var pv=W.querySelector('#omcV');if(pv)pv.replaceWith(V);W.scrollTop=y;VS.scrollTop=vy;VS.scrollLeft=vx}
 function remark(){if(S.keys[S.key.id])S.keys[S.key.id]=JSON.parse(JSON.stringify(S.key));S.list.forEach(function(s){if(s.k===S.key.id){s.m=marks(s.a,S.key.q);s.t=S.key.q.length}})}
 function open(){edit=false;if(!S.sub||(!S.key&&!S.list.length)){var t=window.vvSt();S.sub=t.subj||'CS';S.med=t.med||'EM'}if(!work){M.k='';M.s=''}draw();W.hidden=false;W.scrollTop=0;document.documentElement.classList.add('omcon');try{history.pushState({omc:1},'')}catch(e){}}
@@ -1995,7 +1998,7 @@ W.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)re
  if(b.dataset.q){var i=+b.dataset.q,j=+b.dataset.o;if(edit){S.key.q[i][1]=j;S.key.q[i][2]=-1;S.key.q[i][3]=0;S.key.ed=1;remark()}else{S.ans[i]=S.ans[i]===j&&!S.fl[i]?-1:j;S.fl[i]=0;for(var z=0;z<S.key.q.length;z++)if(S.ans[z]==null)S.ans[z]=-1}save();draw();var f=W.querySelector('[data-q="'+i+'"][data-o="'+j+'"]');if(f)f.focus({preventScroll:true});return}
  if(b.dataset.d){var s=S.list[+b.dataset.d];if(confirm('Remove '+s.n+' from the list?')){S.list.splice(+b.dataset.d,1);save();draw()}return}
  var x=b.dataset.x;
- if(x==='hid8'){s8=!s8;draw();return}if(x==='ans8'){if(!ok8())return;a8=!a8;draw();return}if(x==='prt8'){prt8();return}
+ if(x==='hid8'){s8=false;draw();return}if(x==='upq'&&S.key&&S.key.s8){s8=true;draw();var Q8=$('omq8');if(Q8){W.scrollTop+=Q8.getBoundingClientRect().top-90;Q8.focus({preventScroll:true})}return}if(x==='ans8'){if(!ok8())return;a8=!a8;draw();return}if(x==='prt8'){prt8();return}
  if(x==='close')return close();
  if(x==='edit'){edit=!edit;draw();return}
  if(/^use\d?$/.test(x)){S.sub=window.vvSt().subj||'CS';if(S.ans.some(function(v){return v>=0})&&!confirm('The answers on the screen now will be cleared. Continue?'))return;use(now(+x.slice(3)||0));draw();return}
@@ -2081,11 +2084,11 @@ body:not(.pvw) .paper .key table.kom>tbody>tr>td:nth-child(even){border-left:0!i
 body:not(.pvw) .paper .key table.kom>tbody>tr>td:empty{display:none!important}}</style>
 <style id="vveyecss">#vvEyeL{display:none;position:fixed;inset:0;pointer-events:none;z-index:2147483646;mix-blend-mode:multiply}html[data-eye="1"] #vvEyeL{display:block;background:#ffeccd}html[data-eye="2"] #vvEyeL{display:block;background:#dcc9a8}@media print{#vvEyeL{display:none!important}}</style><script id="vveyejs">/* eye comfort: chosen in Settings on the home page, kept on this device */(function(){var R=document.documentElement,L=document.createElement('div');L.id='vvEyeL';L.setAttribute('aria-hidden','true');R.appendChild(L);function set(v){R.setAttribute('data-eye',v);[].forEach.call(document.querySelectorAll('#vvEye button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-e')===v)})}function get(){try{return localStorage.getItem('vv_eye')||'0'}catch(e){return '0'}}set(get());document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#vvEye button');if(!b)return;try{localStorage.setItem('vv_eye',b.getAttribute('data-e'))}catch(x){}set(b.getAttribute('data-e'))});window.addEventListener('pageshow',function(){set(get())})})();</script>
 <style id="pkgroup">/* Change list: public exam questions under lesson headings */.paper .pkb{max-height:min(62vh,460px)!important;position:relative}.paper .pks{position:sticky;top:0;z-index:2;margin:6px 0 2px;padding:7px 10px;border-radius:8px;font:800 13.5px/1.3 Poppins,'Noto Sans Tamil',sans-serif;color:#fff;background:#c2410c}.paper .pks.b{background:#475569}.paper .pkt{margin:8px 0 2px;padding:3px 8px;border-left:4px solid #ea580c;font:700 13.5px/1.4 Poppins,'Noto Sans Tamil',sans-serif;color:#7c2d12;background:#fff7ed}.paper .pki{flex:0 0 auto}.paper .pyy{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:#9a3412}</style>
-<style id="om8css">#omc .o8{display:block!important}#omc #omc10{width:100%;min-height:52px;border:1.5px solid #c2410c;border-radius:12px;color:#fff;font-weight:700;font-size:16px;padding:8px 44px 8px 16px;appearance:none;-webkit-appearance:none;background:#c2410c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center}#omc #omc10 option{background:#fff;color:#1f2937}#omc .o8u .ob1{width:100%;min-height:50px;font-size:15px}#omc .o8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#omc .o8 button{min-height:46px;border:1.5px solid #c2410c;border-radius:12px;background:#fff;color:#9a3412;font-weight:700;font-size:14px;padding:4px}#omc .o8 button.on{background:#c2410c;color:#fff}
+<style id="om8css">#omc .o8a span{white-space:nowrap;display:inline-block;margin-right:12px}#omc .oend{margin:16px 0 26px}#omc #omq8{outline:0}#omc .o8t{margin:14px 0;padding:12px 0;border-top:1.5px solid #fed7aa;border-bottom:1.5px solid #fed7aa}#omc .o8t .oa:empty{display:none}#omc .o8{display:block!important}#omc #omc10{width:100%;min-height:52px;border:1.5px solid #c2410c;border-radius:12px;color:#fff;font-weight:700;font-size:16px;padding:8px 44px 8px 16px;appearance:none;-webkit-appearance:none;background:#c2410c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center}#omc #omc10 option{background:#fff;color:#1f2937}#omc .o8u .ob1{width:100%;min-height:50px;font-size:15px}#omc .o8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#omc .o8 button{min-height:46px;border:1.5px solid #c2410c;border-radius:12px;background:#fff;color:#9a3412;font-weight:700;font-size:14px;padding:4px}#omc .o8 button.on{background:#c2410c;color:#fff}
 #omc .o8a{margin:10px 0 0;padding:9px 11px;border-radius:9px;background:#dcfce7;color:#14532d;font-weight:600;line-height:1.8}#omc .o8q{margin-top:12px;border-top:1.5px solid #fed7aa;padding-top:8px;font-size:14.5px;overflow-wrap:anywhere}#omc .o8q .q{display:flex;margin:9px 0}#omc .o8q .q:hover{background:none}#omc .o8q pre{overflow-x:auto}#omc .o8q .qb{flex:1;min-width:0}
 #om8P{display:none}@media print{body.om8p>*:not(#om8P){display:none!important}body.om8p #om8P{display:block!important}#om8P .h8{text-align:center;font-size:13pt;line-height:1.5;border-bottom:1px solid #000;margin-bottom:6px;padding-bottom:6px}#om8P .r8{display:flex;justify-content:space-between;font-size:11.5pt;margin-top:4px}#om8P .q{break-inside:avoid;margin:0 0 1.5mm!important}html:has(body.om8p),body.om8p{margin:0!important;padding:0!important;background:#fff!important;min-height:0!important}#om8P .t8{width:100%;border-collapse:collapse;border:0}#om8P .t8 td{border:0;padding:0 0.5in}#om8P .t8 thead td,#om8P .t8 tfoot td{height:12mm}#om8P .t8 .t8 td{padding:0}#om8P .paper{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;width:auto!important;max-width:none!important;min-height:0!important;font-size:10.5pt!important;color:#000}#om8P .q,#om8P .qb,#om8P .qb *{line-height:1.2!important}#om8P .q,#om8P .qb{font-size:10.5pt!important}#om8P .qb>*{margin-top:0!important;margin-bottom:0!important}#om8P .h8{font-size:12pt;line-height:1.4}#om8P .r8{font-size:10.5pt}}</style>
 <style id="omyel">#omc#omc#omc .ob1,#omc#omc#omc #omc10{width:auto!important;max-width:100%;flex:0 0 auto!important;min-width:0!important;min-height:46px;height:auto;white-space:normal;padding:9px 16px;font-size:14.5px;font-weight:700;line-height:1.3;color:#3b2300!important;text-shadow:none!important;border:1.5px solid #b77a00!important;border-radius:13px;background-color:#fbbf24!important;background-image:linear-gradient(180deg,#fde68a,#fbbf24)!important;box-shadow:0 4px 0 #b77a00!important}
 #omc#omc#omc #omc10{padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%233b2300' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,#fde68a,#fbbf24)!important;background-repeat:no-repeat!important;background-position:right 14px center,0 0!important}
 #omc#omc#omc .ob1:disabled,#omc#omc#omc #omc10:disabled{opacity:.7!important;filter:none!important}#omc#omc#omc .og4{display:flex!important;flex-wrap:wrap;gap:10px}#omc#omc#omc .o8u .ob1{font-size:14.5px}#omc#omc#omc .oa{display:flex;flex-wrap:wrap;gap:10px;align-items:center}</style>
-</body>
+<style id="mfit">@media(max-width:699px){html body .stp .menu>label:has(#mCls){flex:0 0 102px!important;min-width:0!important}html body .stp .menu>label:has(#mSubj){flex:1 1 0!important;min-width:0!important}}</style></body>
 </html>
