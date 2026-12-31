@@ -550,7 +550,7 @@ html body .top a.vhp{display:inline-flex;align-items:center;gap:7px;height:38px;
     <div class="acts fitb clr"><button class="b4" id="bClr" type="button">✕ Clear All</button></div>
     </section>
     <div class="msg" id="msg"></div>
-    <p class="ver">Generator version: 31 Dec 2026 · v51</p>
+    <p class="ver">Generator version: 31 Dec 2026 · v55</p>
 
 <style id="akbig">/* Question Paper Generator: small, neat words (screen only; the printed paper is not changed) */
 @media screen{
@@ -574,7 +574,7 @@ html body .top a.vhp{display:inline-flex;align-items:center;gap:7px;height:38px;
   
   <div class="akrow"><input type="file" id="akFile" class="akfile" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,image/*"></div>
   <div id="akUse" style="margin:6px 0;padding:6px 10px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;color:#0c4a6e;font-size:14px"></div><textarea id="akTxt" placeholder="Or paste the questions here. Type 2m, 3m or 5m after each question.&#10;What is a tuple? 2m&#10;Explain while loop with example. 5m"></textarea>
-  <details class="aktip" style="border:1px solid #7dd3fc;background:#f0f9ff;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px"><summary>💡 Tips / குறிப்புகள்</summary><ul style="margin:0;padding-left:18px"><li>Tamil font problem? Upload the same question paper in English and choose <b>TM</b>. You will get the answers in Tamil.</li><li>தமிழ் எழுத்துருச் சிக்கலா? அதே வினாத்தாளை ஆங்கிலத்தில் பதிவேற்றி, <b>TM</b> தேர்ந்தெடுக்கவும். விடைகள் தமிழில் கிடைக்கும்.</li><li>Type <b>2m</b>, <b>3m</b> or <b>5m</b> after each question to get the answer for that mark.</li><li>வினாவின் இறுதியில் <b>2m</b>, <b>3m</b> அல்லது <b>5m</b> எனக் குறிப்பிடவும்.</li></ul></details><details class="akmore" style="margin:2px 0 6px;font-size:13px;color:#334155"><summary style="cursor:pointer;color:#0369a1;font-weight:600">More / மேலும்</summary><p style="margin:4px 0">Upload a question paper as a PDF (typed or scanned), a Word file (.docx) or a clear photo, or paste the questions. Scanned copies and photos take longer to read. Book-back questions get the book-back answer. Other questions are searched in the textbook, with the lesson and page number. If it is not there either, you get a hint.</p><p style="margin:4px 0">Answers come in the medium chosen above (EM, TM or Both), even when the question is in English. Choose the class and subject at the top of the page. If a PDF's Tamil letters are broken, its pages are read as pictures, which takes longer.</p></details>
+  <details class="aktip" style="border:1px solid #7dd3fc;background:#f0f9ff;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px"><summary>💡 Tips / குறிப்புகள்</summary><ul style="margin:0;padding-left:18px"><li>Tamil font problem? Upload the same question paper in English and choose <b>TM</b>. You will get the answers in Tamil.</li><li>தமிழ் எழுத்துருச் சிக்கலா? அதே வினாத்தாளை ஆங்கிலத்தில் பதிவேற்றி, <b>TM</b> தேர்ந்தெடுக்கவும். விடைகள் தமிழில் கிடைக்கும்.</li><li>Type <b>2m</b>, <b>3m</b> or <b>5m</b> after each question to get the answer for that mark.</li><li>வினாவின் இறுதியில் <b>2m</b>, <b>3m</b> அல்லது <b>5m</b> எனக் குறிப்பிடவும்.</li></ul></details><details class="akmore" style="margin:2px 0 6px;font-size:13px;color:#334155"><summary style="cursor:pointer;color:#0369a1;font-weight:600">More / மேலும்</summary><p style="margin:4px 0">Upload a question paper as a PDF (typed or scanned), a Word file (.docx) or a clear photo, or paste the questions. Scanned copies and photos take longer to read. Book-back questions get the book-back answer. Other questions are searched in the textbook, with the lesson name. If it is not there either, you get a hint.</p><p style="margin:4px 0">Answers come in the medium chosen above (EM, TM or Both), even when the question is in English. Choose the class and subject at the top of the page. If a PDF's Tamil letters are broken, its pages are read as pictures, which takes longer.</p></details>
   <div class="akrow"><button type="button" class="akbtn go" id="akGo" title="Type 2m, 3m or 5m after each question. Example: What is a tuple? 2m">Get Answer Key</button><button type="button" class="akbtn" id="akClr" style="background:#fff;color:#0c4a6e;border:1px solid #7dd3fc">Clear</button><span id="akMsg" style="font-size:13px;color:#0c4a6e"></span></div>
 </div>
 
@@ -782,6 +782,7 @@ W.vvTB={side:side,note:note,onlyOut:onlyOut,arrange:arrange,bullets:bullets,load
 (function(){
 var D=JSON.parse(document.getElementById('qpdata').textContent);try{var D11=JSON.parse(document.getElementById('qp11data').textContent);for(var k11 in D11)D[k11]=D11[k11];}catch(e){}
 function DK(){return (st.cls==='11'?'11':'')+st.subj;}window.vvD=D;try{var SCD=JSON.parse(document.getElementById('scdata').textContent);for(var sk in SCD)if(D[sk])D[sk].sc=SCD[sk];}catch(e){}
+(function(){var Y=/\s*<span class="yr">[\s\S]*?<\/span>/g,Z=/\s*\((?:(?:Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?)\.? 20\d\d(?:\s*[,&]\s*)?)+\)/g;for(var k in D)(D[k].items||[]).concat(D[k].sc||[]).forEach(function(it){['e','t','ka','kt','eb','tb'].forEach(function(f){if(typeof it[f]==='string'&&it[f].indexOf('20')>=0)it[f]=it[f].replace(Y,'').replace(Z,'');});});})();
 var SCT=50,OMT=15;
 function isOutQ(it){if(st.subj!=='CA')return true;var t=(it.e||'').replace(/<[^>]+>/g,' ');return /^\s*(What is the output|Write the output)/i.test(t);}
 function scPool(m){var on=lessonsOn(),M=st.med;if(st.cls==='11')return [];return (D[DK()].sc||[]).filter(function(it){return no26(it)&&(!m||it.m===m)&&on.indexOf(it.l)>=0&&(!it.only||(M==='EM'&&it.only==='e')||(M==='TM'&&it.only==='t'));});}
@@ -806,7 +807,10 @@ function pbAdd(a){a.forEach(function(it){if(it){PB.n++;if(isPub(it))PB.p++;}});r
 function pick40(pool,n,r){var A=pool.filter(function(it){return isPub(it)&&!is26(it);}),B=pool.filter(function(it){return !isPub(it)&&!is26(it);}),C=pool.filter(is26);
   var k=Math.max(0,Math.min(n,Math.round(0.4*(PB.n+n))-PB.p)),o=pick0(A,k,r);
   [B,A,C].forEach(function(X){if(o.length<n)o=o.concat(pick0(X.filter(function(it){return o.indexOf(it)<0;}),n-o.length,r));});return pbAdd(o);}
-function pick(pool,n,r){if(mix40())return pick40(pool,n,r);if(!srcOn())return pick0(pool,n,r);var o=[];for(var t=0;t<3&&o.length<n;t++)o=o.concat(pick0(pool.filter(function(it){return tier(it)===t;}),n-o.length,r));return o;}
+function pick(pool,n,r){if(mix40())return pick40(pool,n,r);if(!srcOn())return pick0(pool,n,r);
+  /* a public box is ticked: 30% public exam questions (the ticked kind first), the rest book back */
+  var T=[0,1,2].map(function(t){return pool.filter(function(it){return tier(it)===t;});}),k=Math.max(0,Math.min(n,Math.round(0.3*(PB.n+n))-PB.p)),o=[],add=function(X,c){if(c>0)o=o.concat(pick0(X.filter(function(it){return o.indexOf(it)<0;}),c,r));};
+  add(T[0],k);add(T[1],k-o.length);add(T[2],n-o.length);add(T[0],n-o.length);add(T[1],n-o.length);return pbAdd(o);}
 function compulsory(m,items,r,used){
   var G=items.concat(scPool(m)).filter(function(it){return it.m===m&&isProg(it)&&!(used||[]).some(function(u){return samePg(u,it);});});
   if(mix40()){var G6=G.filter(function(it){return !is26(it);});if(G6.length)G=G6;}
@@ -868,6 +872,8 @@ function isProg(it){var e=qtxt(it.e),b=qtxt(it.eb),c=(it.eb||'')+(it.e||'');
   if(st.cls!=='11'&&st.subj==='CS'&&it.l<5)return false;
   if(/syntax (of|for)|syntax and purpose|the syntax|a syntax|general syntax|is the syntax|\bnotes? on\b|write about|\bSQL\b|\bquery\b|flow ?chart|pseudo|normal function/i.test(e)||/^\s*Table:/.test(b))return false;
   return /<pre/i.test(c)||/\b(write|develop|create|rewrite)\b.{0,60}\b(program|code|coding|script|statements?)\b/i.test(e)||/\boutput\b.{0,40}\b(code|program|script)\b/i.test(e);}
+/* public and book back questions shuffled together */
+function mixQ(a,r){return shuffle(a,r)}
 function makePaper(){
   var r=rng(st.seed),on=lessonsOn();PB={n:0,p:0};
   var M=st.med,items=D[DK()].items.filter(function(it){return no26(it)&&on.indexOf(it.l)>=0&&(!it.only||(M==='EM'&&it.only==='e')||(M==='TM'&&it.only==='t'));});
@@ -897,8 +903,8 @@ function makePaper(){
       var pool=items.filter(function(it){return it.m===+x.q&&used.indexOf(it)<0;}),eo=isEO(x),cm=isCM(x),need=eo?2*g:g;
       if(pool.length<need){bad+=(bad?', ':'')+'Section '+(i+1)+': only '+pool.length+' questions';return;}
       var ch,c0=null;
-      if(cm){c0=compulsory(+x.q,pool,r,used);pbAdd([c0]);ch=pick(pool.filter(function(it){return !samePg(it,c0);}),g-1,r).sort(byLesson).concat(c0?[c0]:[]);}
-      else ch=pick(pool,need,r).sort(byLesson);
+      if(cm){c0=compulsory(+x.q,pool,r,used);pbAdd([c0]);ch=mixQ(pick(pool.filter(function(it){return !samePg(it,c0);}),g-1,r),r).concat(c0?[c0]:[]);}
+      else ch=mixQ(pick(pool,need,r),r);
       used=used.concat(ch);
       var an=eo?g:Math.min(g,Math.max(1,Math.floor(+x.a||g)));
       parts.push({q:+x.q,m:+x.k||+x.q,give:g,ans:an,eo:eo,cm:cm&&!!c0,items:ch});});
@@ -909,17 +915,18 @@ function makePaper(){
   var need={1:15,2:9,3:9,5:10},have={1:0,2:0,3:0,5:0};
   items.forEach(function(it){have[it.m]++;});
   for(var m in need){if(have[m]<need[m])return {err:'The chosen lessons do not have enough questions for the full paper. Please choose more lessons.'};}
-  var P={one:pick(items.filter(function(it){return it.m===1;}),15,r).sort(byLesson)};
+  var P={one:mixQ(pick(items.filter(function(it){return it.m===1;}),15,r),r)};
   var c24=compulsory(2,items,r),c33=compulsory(3,items,r);pbAdd([c24,c33]);
-  P.two=pick(items.filter(function(it){return it.m===2&&!samePg(it,c24);}),8,r).sort(byLesson).concat([c24]);
-  P.three=pick(items.filter(function(it){return it.m===3&&!samePg(it,c33);}),8,r).sort(byLesson).concat([c33]);
-  P.five=pick(items.filter(function(it){return it.m===5;}),10,r).sort(byLesson);
+  P.two=mixQ(pick(items.filter(function(it){return it.m===2&&!samePg(it,c24);}),8,r),r).concat([c24]);
+  P.three=mixQ(pick(items.filter(function(it){return it.m===3&&!samePg(it,c33);}),8,r),r).concat([c33]);
+  P.five=mixQ(pick(items.filter(function(it){return it.m===5;}),10,r),r);
   return P;
 }
 
 /* ---------- rendering ---------- */
 function qtext(it){return qtext0(it).replace('</p>',function(){return pyr(it)+'</p>';});}
 function qtext0(it){
+  if(st.mode==='sc'&&it.yr&&!it._y){var c0={};for(var k0 in it)c0[k0]=it[k0];c0._y=1;var y0=' <span class="yr">('+it.yr+')</span>';if(c0.e)c0.e+=y0;if(c0.t)c0.t+=y0;return qtext0(c0);}
   var M=st.med,tb=it.tb||it.eb||'',eb=it.eb||'';
   if(M==='EM')return '<p>'+it.e+'</p>'+eb;
   if(M==='TM')return '<p>'+it.t+'</p>'+tb;
@@ -1356,26 +1363,32 @@ document.getElementById('paper').addEventListener('click',function(e){
   var r=b.getAttribute('data-r').split(':'),P=CUR.P,arr=r[0].charAt(0)==='c'&&P.cust?P.parts[+r[0].slice(1)].items:P[r[0]],i=+r[1],old=arr[i];
   var on=lessonsOn(),M=st.med,used=allIn(P);
   var pool=D[DK()].items.filter(function(it){return no26(it)&&it.m===old.m&&on.indexOf(it.l)>=0&&used.indexOf(it)<0&&(!it.only||(M==='EM'&&it.only==='e')||(M==='TM'&&it.only==='t'));});
-  var isScSlot=!!(P.sc||old.sc||(!P.cust&&(r[0]==='two'||r[0]==='three')&&i===8));if(isScSlot){var sq=scPool(old.m).filter(function(it){return used.indexOf(it)<0;});if(sq.length)pool=sq;else isScSlot=false;}
+  var pg1=null,isScSlot=!!(P.sc||(old.sc&&!old.yr)||(!P.cust&&(r[0]==='two'||r[0]==='three')&&i===8));if(isScSlot){var sq=scPool(old.m).filter(function(it){return used.indexOf(it)<0;});if(sq.length)pool=sq;else isScSlot=false;}
   var cpt=P.cust&&r[0].charAt(0)==='c'?P.parts[+r[0].slice(1)]:null;
   if(!isScSlot&&((!P.cust&&((r[0]==='two'||r[0]==='three')&&i===8))||(cpt&&cpt.cm&&i===cpt.items.length-1))){var cp=pool.filter(function(it){return isComp(it);});if(cp.length)pool=cp;}
-  if((!P.cust&&(r[0]==='two'||r[0]==='three')&&i===8)||(cpt&&cpt.cm&&i===cpt.items.length-1)){var pg1=D[DK()].items.filter(function(it){return no26(it)&&it.m===old.m&&on.indexOf(it.l)>=0;}).concat(scPool(old.m)).filter(function(it){return isProg(it)&&!used.some(function(u){return samePg(u,it);});});if(pg1.length)pool=pg1;}
+  if((!P.cust&&(r[0]==='two'||r[0]==='three')&&i===8)||(cpt&&cpt.cm&&i===cpt.items.length-1)){pg1=D[DK()].items.filter(function(it){return no26(it)&&it.m===old.m&&on.indexOf(it.l)>=0;}).concat(scPool(old.m)).filter(function(it){return isProg(it)&&!used.some(function(u){return samePg(u,it);});});if(pg1.length)pool=pg1;}
+  /* public exam questions that are not book back questions */
+  if(!P.sc){var tk=function(x){return plain((x.e||'').replace(/<span class="yr">.*?<\/span>/g,'')+(x.eb||'')).toLowerCase().replace(/[^a-z0-9]+/g,'');},hv={};pool.concat(used).forEach(function(x){if(x)hv[tk(x)]=1;});if(!pg1)scPool(old.m).forEach(function(x){var k=tk(x);if(x.yr&&!hv[k]&&used.indexOf(x)<0){hv[k]=1;pool=pool.concat([x]);}});}
   if(!pool.length){b.textContent='No other question';return;}
   pool=pool.slice().sort(function(a,b){return (isPub(a)?0:1)-(isPub(b)?0:1)||a.l-b.l||(b.pc||0)-(a.pc||0)||(a.n||0)-(b.n||0);});PK={arr:arr,i:i,pool:pool};
   var ls=[];pool.forEach(function(it){if(ls.indexOf(it.l)<0)ls.push(it.l);});ls.sort(function(a,b){return a-b;});
-  var np=pool.filter(isPub).length,ps='',pl='',lnm=function(l){var L=D[DK()].lessons[l];return L?(st.med==='EM'?L[0]:L[1]):'Lesson '+l;},pyx=function(it){var t=it.yr||(it.py||[]).map(function(y){return st.med==='TM'?TAM[y.slice(0,3)]+' '+y.slice(4):y;}).join(', ');return t||((it.pc||0)>1?'Asked '+it.pc+' times':'Asked in public exam');};
+  var np=pool.filter(isPub).length,ps='',pl='',lnm=function(l){var L=D[DK()].lessons[l];return L?(st.med==='EM'?L[0]:L[1]):'Lesson '+l;},pyx=function(it){var t=it.yr||(it.py||[]).map(function(y){return st.med==='TM'?TAM[y.slice(0,3)]+' '+y.slice(4):y;}).join(', ');return t?t:((it.pc||0)>1?'Asked '+it.pc+' times':'Asked in public exam');};
+  var FM={Mar:'March',Jun:'June',Jul:'July',Sep:'September',May:'May',Apr:'April',Aug:'August'},exs=function(it){return it.yr?[it.yr.slice(0,3)+' '+it.yr.slice(-4)]:(it.py||[]);},EX={};pool.forEach(function(it){exs(it).forEach(function(y){EX[y]=(EX[y]||0)+1;});});
+  var eo=Object.keys(EX).sort(function(a,b){var o={Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9};return b.slice(4)-a.slice(4)||(o[b.slice(0,3)]||0)-(o[a.slice(0,3)]||0);});
   var box=b.closest('.sx')||b.closest('.qb');var old2=box.querySelector('.pk');if(old2){old2.remove();return;}
   [].forEach.call(document.querySelectorAll('#paper .pk'),function(x){x.remove();});
-  var h='<div class="pk noprint"><div class="pkh"><b>Tap a question to put it in the paper</b></div><select class="pkl"><option value="">All lessons ('+pool.length+' questions)</option>'+ls.map(function(l){var L=D[DK()].lessons[l],nm=L?(st.med==='EM'?L[0]:L[1]):'Lesson '+l,c=pool.filter(function(x){return x.l===l;}).length;return '<option value="'+l+'">'+esc(nm)+' ('+c+')</option>';}).join('')+'</select><div class="pkb">'+
+  var h='<div class="pk noprint"><div class="pkh"><b>Tap a question to put it in the paper</b></div><select class="pkl"><option value="">All lessons ('+pool.length+' questions)</option>'+ls.map(function(l){var L=D[DK()].lessons[l],nm=L?(st.med==='EM'?L[0]:L[1]):'Lesson '+l,c=pool.filter(function(x){return x.l===l;}).length;return '<option value="'+l+'">'+esc(nm)+' ('+c+')</option>';}).join('')+'</select>'+(np?'<select class="pkl pke" aria-label="Public exam question paper"><option value="">All questions</option><option value="p">Public exam questions ('+np+')</option>'+(np<pool.length?'<option value="b">Book back questions ('+(pool.length-np)+')</option>':'')+(eo.length?'<optgroup label="Public exam question paper">'+eo.map(function(y){return '<option value="'+y+'">'+(FM[y.slice(0,3)]||y.slice(0,3))+y.slice(3)+' ('+EX[y]+')</option>';}).join('')+'</optgroup>':'')+'</select>':'')+'<div class="pkb">'+
     pool.map(function(it,k){var tx=plain(st.med==='EM'?it.e:(it.t||it.e)).replace(/\s+/g,' ').trim();if(tx.length>120)tx=tx.slice(0,117)+'…';var pb=isPub(it),sc=pb?'p':'b',o='';
       if(sc!==ps){ps=sc;pl='';o+='<div class="pks '+sc+'">'+(pb?'Public Questions':isScSlot&&!it.n?'Sample Questions':'Book Back Questions')+' ('+(pb?np:pool.length-np)+')</div>';}
       if(it.l!==pl){pl=it.l;o+='<div class="pkt" data-l="'+it.l+'">'+esc(lnm(it.l))+'</div>';}
-      return o+'<button type="button" class="pki" data-k="'+k+'" data-l="'+it.l+'"><span class="ptx">'+esc(tx)+(pb?'<small class="pyy">'+esc(pyx(it))+'</small>':'')+'</span></button>';}).join('')+
+      return o+'<button type="button" class="pki" data-k="'+k+'" data-l="'+it.l+'" data-p="'+(pb?'p':'b')+'" data-y="|'+exs(it).join('|')+'|"><span class="ptx">'+esc(tx)+(pb?'<small class="pyy"><b class="pxl">Public Exam</b> '+esc(pyx(it)==='Asked in public exam'?'Asked once':pyx(it))+'</small>':'')+'</span></button>';}).join('')+
     '</div><div class="pkf"><button type="button" class="pkc">Close</button></div></div>';
   box.insertAdjacentHTML('beforeend',h);});
 var PK=null;
-document.getElementById('paper').addEventListener('change',function(e){if(!e.target.classList.contains('pkl'))return;var v=e.target.value,bx=e.target.closest('.pk').querySelector('.pkb'),sec=null,n=0,fin=function(){if(sec){sec.style.display=n?'':'none';sec.textContent=sec.textContent.replace(/\(\d+\)$/,'('+n+')');}};
-  [].forEach.call(bx.children,function(x){if(x.classList.contains('pks')){fin();sec=x;n=0;return;}var ok=!v||x.getAttribute('data-l')===v;x.style.display=ok?'':'none';if(ok&&x.classList.contains('pki'))n++;});fin();bx.scrollTop=0;});
+document.getElementById('paper').addEventListener('change',function(e){if(!e.target.classList.contains('pkl'))return;var pk=e.target.closest('.pk'),v=pk.querySelector('.pkl').value,xe=pk.querySelector('.pke'),y=xe?xe.value:'',bx=pk.querySelector('.pkb'),sec=null,les=null,n=0,m=0,fl=function(){if(les)les.style.display=m?'':'none';},fs=function(){fl();if(sec){sec.style.display=n?'':'none';sec.textContent=sec.textContent.replace(/\(\d+\)$/,'('+n+')');}};
+  [].forEach.call(bx.children,function(x){if(x.classList.contains('pks')){fs();sec=x;les=null;n=m=0;return;}if(x.classList.contains('pkt')){fl();les=x;m=0;return;}if(!x.classList.contains('pki'))return;
+    var ok=(!v||x.getAttribute('data-l')===v)&&(!y||x.getAttribute('data-p')===y||x.getAttribute('data-y').indexOf('|'+y+'|')>=0);x.style.display=ok?'':'none';if(ok){n++;m++;}});fs();
+  var no=pk.querySelector('.pkn');if(!no){no=document.createElement('p');no.className='pkn';no.textContent='No question here. Choose another lesson or exam.';bx.appendChild(no);}no.style.display=[].some.call(bx.querySelectorAll('.pki'),function(x){return x.style.display!=='none';})?'none':'';bx.scrollTop=0;});
 document.getElementById('paper').addEventListener('click',function(e){var pk=e.target.closest('.pk');if(!pk||!PK)return;e.stopPropagation();
   if(e.target.closest('.pkc')){pk.remove();return;}
   var it=null,bi=e.target.closest('.pki');
@@ -1522,9 +1535,9 @@ function find(key,q){if(!BOOKS[key])return null;var I=index(key),qt=toks(q,true)
   var out=[],len=0;for(var k=0;k<pts.length&&out.length<5;k++){out.push(pts[k]);len+=pts[k].length;if(len>520)break;}
   if(!out.length)return null;
   var B=BOOKS[key];return {key:key,l:w.l,p:w.p,lesson:B.lessons[String(w.l)]||'',title:title,points:out,link:B.link,name:B.name,pdfp:w.p+(B.off||0),score:best.s};}
-function html(r,ta){if(!r)return '';var h='<div class="tbk"><div class="tbh">📘 '+(ta?'பாடநூல் விடை':'Textbook answer')+' – '+(ta?'பாடம் ':'Lesson ')+r.l+(r.lesson?' · '+esc(r.lesson):'')+' · '+(ta?'பக்கம் ':'Page ')+r.p+'</div>';
+function html(r,ta){if(!r)return '';var h='<div class="tbk"><div class="tbh">📘 '+(ta?'பாடநூல் விடை':'Textbook answer')+' – '+(ta?'பாடம் ':'Lesson ')+r.l+(r.lesson?' · '+esc(r.lesson):'')+'</div>';
   if(r.title)h+='<div class="tbt">'+esc(r.title)+'</div>';h+='<ul>'+r.points.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul>';
-  h+='<a class="tbo noprint" href="'+r.link+'" target="_blank" rel="noopener">'+(ta?'பாடநூலைத் திற':'Open textbook')+' – '+(ta?'பக்கம் ':'page ')+r.p+' ›</a>'+(ta?'<small class="tbn">(ஆங்கில வழி பாடநூலிலிருந்து)</small>':'')+'</div>';return h;}
+  h+='<a class="tbo noprint" href="'+r.link+'" target="_blank" rel="noopener">'+(ta?'பாடநூலைத் திற':'Open textbook')+' ›</a>'+(ta?'<small class="tbn">(ஆங்கில வழி பாடநூலிலிருந்து)</small>':'')+'</div>';return h;}
 return {add:add,find:find,html:html,books:BOOKS};})();
 
 window.TBK=TBK;(function(){function load(){var el=document.getElementById('tb12cs');if(!el||!window.DecompressionStream)return;try{var bin=atob(el.textContent.trim()),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -1616,7 +1629,7 @@ function run0(text,ocr,TBI){var TH=ocr?0.68:0.8;
     html+='<div class="akq"><span class="qn">Q '+lab+'.</span>';
     x.cd=akCode(q.txt);if(b&&b.s>=TH&&(!x.cd||akSame(x.cd,b.r.it))){ok++;var it=b.r.it;html+='<span class="tag ok">'+(med==='TM'?'பாடநூல் விடை':'Book answer')+'</span><div class="qt">'+qText(it,med)+'</div><div class="an">'+(akLetter(x,it,med)||ansHtml(it,med,q.mk))+'</div>';}
     else if(x.cd){ru++;html+=akRunHtml(x.cd,first,med);}
-    else if(TBI&&(x.tb=window.vvTB.find(TBI,q.txt,x.mk,med==='TM'))){tbn++;var t=x.tb,O=med==='TM'?['அ','ஆ','இ','ஈ']:['a','b','c','d'];html+='<span class="tag ok">'+(med==='TM'?'பாடநூல்':'Textbook')+'</span><div class="qt">'+esc(first)+'</div><div class="an">'+(t.opt==null?window.vvTB.side(first,med==='TM'):'')+(t.opt!=null?'<p><b>('+O[t.opt]+') '+esc(t.otx)+'</b></p>':'')+t.html+'<p style="font-size:.85em;margin:4px 0 0"><i>'+tbRef(t,subj,med)+'</i></p>'+(window.TBK&&TBK.books[subj]&&TBK.books[subj].link?'<a class="tbo noprint" style="display:inline-block;border:1.5px solid #fb923c;color:#c2410c;border-radius:10px;padding:4px 12px;font-weight:600;font-size:12.5px;text-decoration:none" href="'+TBK.books[subj].link+'" target="_blank" rel="noopener">'+(med==='TM'?'பாடநூலைத் திற':'Open textbook')+(t.p?' – '+(med==='TM'?'பக்கம் ':'page ')+t.p:'')+' ›</a>':'')+'</div>';}
+    else if(TBI&&(x.tb=window.vvTB.find(TBI,q.txt,x.mk,med==='TM'))){tbn++;var t=x.tb,O=med==='TM'?['அ','ஆ','இ','ஈ']:['a','b','c','d'];html+='<span class="tag ok">'+(med==='TM'?'பாடநூல்':'Textbook')+'</span><div class="qt">'+esc(first)+'</div><div class="an">'+(t.opt==null?window.vvTB.side(first,med==='TM'):'')+(t.opt!=null?'<p><b>('+O[t.opt]+') '+esc(t.otx)+'</b></p>':'')+t.html+'<p style="font-size:.85em;margin:4px 0 0"><i>'+tbRef(t,subj,med)+'</i></p>'+(window.TBK&&TBK.books[subj]&&TBK.books[subj].link?'<a class="tbo noprint" style="display:inline-block;border:1.5px solid #fb923c;color:#c2410c;border-radius:10px;padding:4px 12px;font-weight:600;font-size:12.5px;text-decoration:none" href="'+TBK.books[subj].link+'" target="_blank" rel="noopener">'+(med==='TM'?'பாடநூலைத் திற':'Open textbook')+' ›</a>':'')+'</div>';}
     else if((x.h=hintFor(q.txt,subj,x.mk))&&x.h.s>=0.34&&x.h.top>=2){hi++;b=x.h;var it2=b.r.it;html+='<span class="tag hint">'+(med==='TM'?'குறிப்பு':'Hint')+'</span><div class="qt">'+esc(first)+'</div><div class="hintbox"><b>'+(med==='TM'?'படிக்க வேண்டிய பாடம்: ':'Study: ')+'</b>'+esc(lessonName(b.r.k,it2.l,med))+'<br><b>'+(med==='TM'?'நெருக்கமான பாடநூல் வினா: ':'Closest book question: ')+'</b>'+qText(it2,med)+'<div class="an">'+ansHtml(it2,med)+'</div></div>'+tbHtml(q.txt,subj,med);}
     else{no++;var tb=tbHtml(q.txt,subj,med);html+='<span class="tag '+(tb?'hint':'no')+'">'+(tb?(med==='TM'?'பாடநூல்':'Textbook'):(med==='TM'?'கிடைக்கவில்லை':'Not found'))+'</span><div class="qt">'+esc(first)+'</div>'+(tb||'<div class="hintbox">'+(med==='TM'?'பாடநூலில் இதைப் போன்ற வினா இல்லை.':'No similar question in the textbook.')+'</div>');}
     html+='</div>';});
@@ -1663,7 +1676,7 @@ window.vvQpKey=function(f,say,as){QM=say;var S0=window.vvSt;if(as)window.vvSt=fu
   if(/\.txt$/i.test(f.name))p=f.text();else if(/\.docx$/i.test(f.name))p=f.arrayBuffer().then(window.vvDocxText);else if(img){ocr=true;p=shrink(f).then(function(c){return ocrImages([c]);});}
   else p=f.arrayBuffer().then(function(b){return pdfText(new Uint8Array(b.slice(0))).then(function(tx){if(norm(tx).length>=60&&!(window.vvBadTa&&window.vvBadTa(tx)))return tx;ocr=true;return pdfImages(new Uint8Array(b)).then(ocrImages);});});
   return p.then(function(t){if(norm(t).length<20)return [];return new Promise(function(ok,no){QK=ok;setTimeout(function(){if(QK===ok){QK=null;no(new Error('time'));}},90000);try{run(t,ocr);}catch(e){QK=null;no(e);}});}).finally(function(){QM=null;window.vvSt=S0;});};
-function tbRef(t,k,med){var n=esc(lessonName(k,t.l,med));return (med==='TM'?'பாடநூல்: ':'Textbook: ')+n+(t.p?(med==='TM'?', பக்கம் ':', page ')+t.p:'');}
+function tbRef(t,k,med){var n=esc(lessonName(k,t.l,med));return (med==='TM'?'பாடநூல்: ':'Textbook: ')+n;}
 /* Type Own question with no answer typed: book-back answer first, then the textbook */
 window.vvFill=function(it){var s=window.vvSt(),k=(s.cls==='11'?'11':'')+s.subj,A=grams(it.e+' '+(it.eb&&it.eb.indexOf('<img')<0?it.eb:'')),b=null;
  build().forEach(function(r){if(r.k!==k||r.it.m===1)return;var c=Math.max(r.ge.size>=8?Math.min(cont(r.ge,A),cont(A,r.ge)+.15):0,r.gt.size>=8?Math.min(cont(r.gt,A),cont(A,r.gt)+.15):0);if(r.it.m===it.m)c+=.04;if(!b||c>b.s)b={s:c,it:r.it};});
@@ -1699,7 +1712,7 @@ T.find=function(I,txt,mk,ta){LH=null;var r=F0(I,txt,mk,ta);if(r&&ta)return keep(
  if(S){var q2=S.h.replace(/^\d+(\.\d+)*\.?\s*/,''),r3=F0(I,q2,mk,true);if(r3&&r3.l===S.l&&r3.h===S.h)return keep(r3);
   var pts=S.b.map(function(x){return x.replace(/\f/g,'').trim();}).filter(Boolean).slice(0,mk>=5?8:mk===3?4:3);
   if(pts.length)return keep({l:S.l,p:S.p,h:S.h,html:'<ul>'+pts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>',cv:r2.cv,hd:r2.hd});}
- return {l:r2.l,p:r2.p,h:r2.h,html:'<p style="color:#b45309"><b>⚠ தமிழ் பாடநூலில் இதற்கான விடை கிடைக்கவில்லை. ஆங்கிலப் பாடநூலில் உள்ள விடை கீழே (ஆங்கிலப் பாடநூல், பக்கம் '+r2.p+'):</b></p>'+r2.html,cv:r2.cv,hd:r2.hd};};
+ return {l:r2.l,p:r2.p,h:r2.h,html:'<p style="color:#b45309"><b>⚠ தமிழ் பாடநூலில் இதற்கான விடை கிடைக்கவில்லை. ஆங்கிலப் பாடநூலில் உள்ள விடை கீழே (ஆங்கிலப் பாடநூல்):</b></p>'+r2.html,cv:r2.cv,hd:r2.hd};};
 })();</script>
 <script id="akmed">/* Answer Key uses the class, subject and medium chosen at the top (or in the home page link), shows them, and gets the key again when they change */
 (function(){var $=function(i){return document.getElementById(i)};if(!$('akUse')||!window.vvSt)return;
@@ -2090,5 +2103,5 @@ body:not(.pvw) .paper .key table.kom>tbody>tr>td:empty{display:none!important}}<
 <style id="omyel">#omc#omc#omc .ob1,#omc#omc#omc #omc10{width:auto!important;max-width:100%;flex:0 0 auto!important;min-width:0!important;min-height:46px;height:auto;white-space:normal;padding:9px 16px;font-size:14.5px;font-weight:700;line-height:1.3;color:#3b2300!important;text-shadow:none!important;border:1.5px solid #b77a00!important;border-radius:13px;background-color:#fbbf24!important;background-image:linear-gradient(180deg,#fde68a,#fbbf24)!important;box-shadow:0 4px 0 #b77a00!important}
 #omc#omc#omc #omc10{padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%233b2300' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,#fde68a,#fbbf24)!important;background-repeat:no-repeat!important;background-position:right 14px center,0 0!important}
 #omc#omc#omc .ob1:disabled,#omc#omc#omc #omc10:disabled{opacity:.7!important;filter:none!important}#omc#omc#omc .og4{display:flex!important;flex-wrap:wrap;gap:10px}#omc#omc#omc .o8u .ob1{font-size:14.5px}#omc#omc#omc .oa{display:flex;flex-wrap:wrap;gap:10px;align-items:center}</style>
-<style id="mfit">@media(max-width:699px){html body .stp .menu>label:has(#mCls){flex:0 0 102px!important;min-width:0!important}html body .stp .menu>label:has(#mSubj){flex:1 1 0!important;min-width:0!important}}</style></body>
+<style id="mfit">@media(max-width:699px){html body .stp .menu>label:has(#mCls){flex:0 0 102px!important;min-width:0!important}html body .stp .menu>label:has(#mSubj){flex:1 1 0!important;min-width:0!important}}</style><style id="nosrc">html body #srcMsg#srcMsg#srcMsg{display:none!important}</style><style id="pkex">.pk .pke{margin-top:8px}.pk .pxl{display:inline-block;background:#c2410c;color:#fff;border-radius:7px;padding:1px 7px;margin-right:5px;font-size:.92em;font-weight:700}.pk .pkn{padding:12px;margin:0}</style></body>
 </html>
