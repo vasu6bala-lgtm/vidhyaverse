@@ -24,7 +24,7 @@ tr.ph td:first-child{border-right:0}tr.ph td:last-child{border-left:0}
 @media screen and (max-width:480px){.pick{gap:6px}.pick button{padding:5px 11px;font-size:12.5px}#pS button{padding:5px 8px;font-size:12px;letter-spacing:-.2px}.pf{padding:8px 8px 10px}.pf a{padding:4px 11px}}
 @media screen and (min-width:601px){.c2,.ta .c2{width:86px}.c1,.ta .c1{width:70px}}</style>
 <style id="aplock">@media screen and (max-width:480px){header h1{font-size:16px;padding-right:12px}.c1,.ta .c1{width:62px}td:first-child:not([colspan]){padding-left:4px;padding-right:3px}td small{font-size:9.6px;letter-spacing:-.2px}.ta td:nth-child(4){font-size:11.5px;padding-left:4px;padding-right:3px}.ta th{font-size:10.8px;padding-left:4px;padding-right:3px}.ta .c4{width:43%}.ta .c5{width:31px}}</style><style id="apen">@media screen and (max-width:480px){table:not(.ta) td:first-child:not([colspan]){font-size:11px;overflow-wrap:normal}}</style></head><body>
-<header><a href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4l8.500 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg></a><h1>Action plan • செயல் திட்டம்</h1></header>
+<header><a href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4l8.500 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg></a><h1>Action plan • செயல் திட்டம்</h1><a href="index.html" class="cls" id="cls" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a></header>
 <main>
 <div class="pick" id="pS"><button type="button" data-s="CS">12 Computer Science</button><button type="button" data-s="CA">12 Computer Applications</button></div>
 <div class="pick" id="pM"><button type="button" data-m="TM">தமிழ் வழி</button><button type="button" data-m="EM">English Medium</button></div>
@@ -59,4 +59,4 @@ document.addEventListener('change',function(e){var d=e.target.dataset&&e.target.
 $('pr').onclick=function(){var o=document.title;document.title='12_'+S.s+'_Action_Plan_'+(S.m==='TM'?'Tamil':'English');window.print();setTimeout(function(){document.title=o},1500)};
 var D0=today();function nd(){if(today()!==D0){D0=today();draw()}}setInterval(nd,30000);document.addEventListener('visibilitychange',nd);window.addEventListener('pageshow',nd);window.addEventListener('focus',nd);
 draw()})();
-</script></body></html>
+</script><style>header h1{padding-right:0!important;padding-left:0!important}</style><script>document.getElementById("cls").onclick=function(e){if(document.referrer&&document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}}</script></body></html>
